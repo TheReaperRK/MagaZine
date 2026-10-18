@@ -13,7 +13,7 @@ Para cambiar una, añadir una nueva entrada que la sustituya (no borrar).
 **Opciones:** Swift/SwiftUI nativo (solo iOS, requiere Mac, Android desde cero) ·
 Flutter (multiplataforma, Dart) · React Native con Expo (multiplataforma, TypeScript).
 
-**Decisión:** Expo (SDK 58) + React Native + TypeScript.
+**Decisión:** Expo + React Native + TypeScript (SDK 58 al inicio; bajado a 57, ver ADR-011).
 
 **Consecuencias:**
 - ✅ Un solo código para iOS y Android.
@@ -86,6 +86,20 @@ y tiene vulnerabilidades conocidas). JavaScript puro → funciona en Expo Go sin
 - ✅ Funciona en Expo Go, sin servidor ni cuentas.
 - ⚠️ Manual: depende de que el usuario la haga (de ahí el aviso semanal).
 - ⚠️ Cada cambio de esquema obliga a actualizar `TABLAS_COPIA` y convertir copias antiguas (lo vigila un test).
+
+## ADR-011 — Usar el SDK que soporte Expo Go de la App Store (SDK 57)
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+**Contexto:** El proyecto se creó con SDK 58 (publicado el 2026-09-29). La versión de Expo Go en la
+App Store de iOS aún no lo soportaba ("requires a newer version of Expo Go").
+
+**Decisión:** Bajar a SDK 57 (React Native 0.86, React 19.2). Las APIs usadas (expo-sqlite,
+expo-file-system `File`/`Paths`, expo-sharing, expo-router) son iguales en 57.
+
+**Consecuencias:**
+- ✅ Se puede probar en iPhone con Expo Go sin cuenta de Apple Developer.
+- ⚠️ Antes de subir de SDK, comprobar que Expo Go de la App Store ya lo soporta
+  (Expo Go → Ajustes muestra los SDK soportados). Una vez se use un *development build* propio, esta restricción desaparece.
 
 ## ADR-009 — Diseño mínimo, estilos centralizados
 **Fecha:** 2026-10-18 · **Estado:** aceptada

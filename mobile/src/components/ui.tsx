@@ -1,8 +1,11 @@
 // Componentes de interfaz mínimos. El diseño no es prioritario (ver docs/DECISIONES.md):
 // todo el estilo está centralizado aquí para poder rediseñar más adelante sin tocar pantallas.
 
-import type { ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import {
+  InputAccessoryView,
+  Keyboard,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -23,15 +26,87 @@ export const colores = {
   borde: '#D1D1D6',
 };
 
+// --- Teclado -----------------------------------------------------------------
+// Expo Go no incluye react-native-keyboard-controller, así que el "scroll hasta el
+// campo enfocado" se hace a mano: al aparecer el teclado se mide el campo y, si
+// queda tapado, se desplaza la pantalla lo justo.
+
+/** Barra "Listo" sobre el teclado de iOS (el teclado numérico no tiene tecla para cerrar). */
+const ID_BARRA_TECLADO = 'barra-teclado';
+/** Espacio libre entre el campo y el teclado. */
+const MARGEN_TECLADO = 24;
+
+type ContextoTeclado = { campoEnfocado: (campo: View | null) => void };
+const ContextoPantalla = createContext<ContextoTeclado | null>(null);
+
 export function Pantalla({ children }: { children: ReactNode }) {
+  const scroll = useRef<ScrollView>(null);
+  const scrollY = useRef(0);
+  /** Coordenada Y (pantalla) del borde superior del teclado, o null si está oculto. */
+  const bordeTeclado = useRef<number | null>(null);
+  const campoActivo = useRef<View | null>(null);
+
+  const mostrarCampo = useCallback((campo: View) => {
+    const borde = bordeTeclado.current;
+    if (borde === null) return;
+    campo.measureInWindow((_x, y, _ancho, alto) => {
+      const tapado = y + alto + MARGEN_TECLADO - borde;
+      if (tapado > 0) scroll.current?.scrollTo({ y: scrollY.current + tapado, animated: true });
+    });
+  }, []);
+
+  useEffect(() => {
+    // "Did" y no "Will": así el ScrollView ya ha ajustado sus márgenes y el scroll no se recorta.
+    const alMostrar = Keyboard.addListener('keyboardDidShow', (e) => {
+      bordeTeclado.current = e.endCoordinates.screenY;
+      if (campoActivo.current) mostrarCampo(campoActivo.current);
+    });
+    const alOcultar = Keyboard.addListener('keyboardDidHide', () => {
+      bordeTeclado.current = null;
+    });
+    return () => {
+      alMostrar.remove();
+      alOcultar.remove();
+    };
+  }, [mostrarCampo]);
+
+  const contexto = useMemo<ContextoTeclado>(
+    () => ({
+      campoEnfocado: (campo) => {
+        campoActivo.current = campo;
+        // Si el teclado ya estaba abierto (cambio de campo), no habrá nuevo keyboardDidShow.
+        if (campo && bordeTeclado.current !== null) mostrarCampo(campo);
+      },
+    }),
+    [mostrarCampo],
+  );
+
   return (
-    <ScrollView
-      style={{ backgroundColor: colores.fondo }}
-      contentContainerStyle={estilos.pantalla}
-      keyboardShouldPersistTaps="handled"
-    >
-      {children}
-    </ScrollView>
+    <ContextoPantalla.Provider value={contexto}>
+      <ScrollView
+        ref={scroll}
+        style={{ backgroundColor: colores.fondo }}
+        contentContainerStyle={estilos.pantalla}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        automaticallyAdjustKeyboardInsets
+        onScroll={(e) => {
+          scrollY.current = e.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={16}
+      >
+        {children}
+      </ScrollView>
+      {Platform.OS === 'ios' && (
+        <InputAccessoryView nativeID={ID_BARRA_TECLADO}>
+          <View style={estilos.barraTeclado}>
+            <Pressable onPress={Keyboard.dismiss} hitSlop={12}>
+              <Text style={estilos.barraTecladoBoton}>Listo</Text>
+            </Pressable>
+          </View>
+        </InputAccessoryView>
+      )}
+    </ContextoPantalla.Provider>
   );
 }
 
@@ -115,12 +190,19 @@ export function Campo({
   /** Ocupar el espacio disponible dentro de una <Fila>. */
   flex?: boolean;
 }) {
+  const contenedor = useRef<View>(null);
+  const pantalla = useContext(ContextoPantalla);
   return (
-    <View style={[{ gap: 4 }, flex && { flex: 1 }]}>
+    <View ref={contenedor} style={[{ gap: 4 }, flex && { flex: 1 }]}>
       <Text style={estilos.secundario}>{etiqueta}</Text>
       <TextInput
         value={valor}
         onChangeText={onCambio}
+        // Se mide el contenedor (etiqueta + campo) para que también se vea la etiqueta.
+        onFocus={() => pantalla?.campoEnfocado(contenedor.current)}
+        onBlur={() => pantalla?.campoEnfocado(null)}
+        inputAccessoryViewID={Platform.OS === 'ios' ? ID_BARRA_TECLADO : undefined}
+        returnKeyType={multilinea ? 'default' : 'done'}
         keyboardType={teclado}
         placeholder={placeholder}
         multiline={multilinea}
@@ -205,6 +287,16 @@ const estilos = StyleSheet.create({
     paddingVertical: 6,
     backgroundColor: '#FFFFFF',
   },
+  barraTeclado: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: '#F7F7F7',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colores.borde,
+  },
+  barraTecladoBoton: { fontSize: 17, fontWeight: '600', color: colores.primario },
   barra: { height: 8, borderRadius: 4, backgroundColor: colores.borde, overflow: 'hidden' },
   barraRelleno: { height: 8, backgroundColor: colores.exito },
 });

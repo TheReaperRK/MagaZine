@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Keyboard } from 'react-native';
 
 import { ETIQUETA_OPERACION } from '@/components/etiquetas';
 import { Boton, Campo, Dato, Fila, Pantalla, Selector, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
@@ -223,6 +223,7 @@ function FormularioPaso({
       loteReferencia: loteN,
       minutosLote: minutosN,
     });
+    Keyboard.dismiss();
     setNombre('');
     setTipo(null);
     setComponente('');

@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Keyboard } from 'react-native';
 
 import { ETIQUETA_ESTADO } from '@/components/etiquetas';
 import { BarraProgreso, Boton, Campo, Dato, Fila, Pantalla, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
@@ -45,6 +45,7 @@ export default function DetallePedido() {
       return false;
     }
     await registrarProgreso(db, paso, cantidad, origen);
+    Keyboard.dismiss();
     await recargar();
     return true;
   }
@@ -57,6 +58,7 @@ export default function DetallePedido() {
       return;
     }
     await registrarEntrega(db, pedidoId, n, null);
+    Keyboard.dismiss();
     setCantidadEntrega('');
     recargar();
   }

@@ -20,6 +20,10 @@ Si se añade una librería con código nativo que no esté en Expo Go → hará 
 
 Si la Wi-Fi bloquea la conexión: `npx expo start --tunnel`.
 
+**"The project you requested requires a newer version of Expo Go":** el SDK del proyecto es más nuevo
+que el que soporta Expo Go de la App Store (pasa justo después de cada lanzamiento de SDK). Solución:
+usar el SDK anterior (`npx expo install expo@^<versión>.0.0` + `npx expo install --fix`). Ver ADR-011.
+
 ## Instalar la app de verdad en iPhone (TestFlight / App Store)
 
 Se compila en la nube con **EAS Build** (no hace falta Xcode ni Mac):

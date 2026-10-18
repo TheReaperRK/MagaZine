@@ -76,6 +76,6 @@ Detalles de compilación para App Store / Android en [docs/IOS_ANDROID.md](docs/
 
 ## Stack
 
-Expo SDK 58 · React Native 0.88 · React 19.3 · TypeScript 6 · Expo Router · expo-sqlite ·
+Expo SDK 57 · React Native 0.86 · React 19.2 · TypeScript 6 · Expo Router · expo-sqlite ·
 expo-document-picker · expo-file-system · expo-sharing · SheetJS (xlsx 0.20.3).
 Motivos en [docs/DECISIONES.md](docs/DECISIONES.md).

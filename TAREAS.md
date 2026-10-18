@@ -76,6 +76,10 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 
 ## Deuda técnica / a vigilar
 
+- [ ] Teclado: el scroll al campo enfocado está hecho a mano (`Pantalla` en `ui.tsx`) porque Expo Go no
+      incluye react-native-keyboard-controller. Al pasar a development build, valorar sustituirlo por
+      `KeyboardAwareScrollView` + `KeyboardToolbar`. Probar en Android (edge-to-edge).
+- [ ] Volver a SDK 58 (o el último) cuando Expo Go de la App Store lo soporte (ADR-011).
 - [ ] `listarPedidos` hace 2 consultas por pedido. Bien para cientos; si crece, agregar en una sola consulta SQL.
 - [ ] `npm install` necesita `legacy-peer-deps` (archivo `mobile/.npmrc`) por un conflicto react / react-dom
       de dependencias web opcionales de expo-router. Revisar al actualizar SDK.

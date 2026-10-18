@@ -3,6 +3,18 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Versionado semántico: `MAYOR.MENOR.PARCHE`. La versión de la app está en `mobile/app.json`.
 
+## [Sin publicar]
+
+### Corregido
+- El teclado tapaba el campo que se estaba escribiendo: ahora la pantalla se desplaza hasta el campo enfocado.
+
+### Añadido
+- Barra "Listo" sobre el teclado en iOS (el teclado numérico no tenía forma de cerrarse).
+- Cerrar el teclado arrastrando hacia abajo, y automáticamente tras registrar avance, entrega o paso.
+
+### Cambiado
+- Expo SDK 58 → 57 (React Native 0.86, React 19.2) para poder probar con Expo Go de la App Store (ADR-011).
+
 ## [0.2.0] — 2026-10-18
 
 ### Añadido
