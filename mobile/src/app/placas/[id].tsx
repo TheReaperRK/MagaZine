@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Keyboard } from 'react-native';
+import { Alert, Keyboard, View } from 'react-native';
 
 import { borrarFoto } from '@/archivos/fotos';
 import { EditorEncajado } from '@/components/encajado';
@@ -10,9 +10,14 @@ import { Boton, Campo, Dato, Fila, Pantalla, Selector, Tarjeta, Texto, Titulo, V
 import {
   actualizarEncajado,
   actualizarFoto,
+  actualizarPaso,
+  actualizarPlacasPorPanel,
   agregarPaso,
   agregarPasosImportados,
+  aplicarPasoAPedidosActivos,
+  contarPedidosActivosConPaso,
   contarPedidosDePlaca,
+  type NuevoPaso,
   eliminarPaso,
   eliminarPlaca,
   listarPasosPlaca,
@@ -27,7 +32,8 @@ import {
   validarFormularioEncajado,
 } from '@/domain/encajado';
 import { formatearMinutos, parsearEntero, parsearNumero } from '@/domain/formato';
-import { interpretarNombre } from '@/domain/importacion';
+import { convertirImportados, interpretarNombre } from '@/domain/importacion';
+import { describirTiempoPaso, tiempoEnPaneles } from '@/domain/paneles';
 import { TIPOS_OPERACION, type Encajado, type PasoPlaca, type Placa, type TipoOperacion } from '@/domain/tipos';
 import { elegirYLeerExcel } from '@/excel/leerExcel';
 import { useCargar } from '@/hooks/useCargar';
@@ -55,16 +61,25 @@ export default function DetallePlaca() {
         Alert.alert('Sin pasos', `No se reconoció ningún paso en "${r.nombreArchivo}".\n\n${resumenErrores(r.errores)}`);
         return;
       }
-      const lista = r.pasos.map((p) => `${p.orden}. ${p.nombre}: ${p.loteReferencia} placas = ${p.minutosLote} min`);
+      const conversion = convertirImportados(r.pasos, placa.placasPorPanel);
+      if (!conversion.ok) {
+        Alert.alert('No se puede importar', conversion.error);
+        return;
+      }
+      const lista = conversion.pasos.map((p, i) => `${i + 1}. ${p.nombre}: ${describirTiempoPaso(p)}`);
+      const avisoPanel =
+        placa.placasPorPanel === null && conversion.placasPorPanel !== null
+          ? `\n\nSe guardará en la placa: ${conversion.placasPorPanel} placas por panel.`
+          : '';
       Alert.alert(
-        `Importar ${r.pasos.length} pasos`,
-        `${lista.join('\n')}${r.errores.length ? `\n\nFilas ignoradas:\n${resumenErrores(r.errores)}` : ''}`,
+        `Importar ${conversion.pasos.length} pasos`,
+        `${lista.join('\n')}${avisoPanel}${r.errores.length ? `\n\nFilas ignoradas:\n${resumenErrores(r.errores)}` : ''}`,
         [
           { text: 'Cancelar', style: 'cancel' },
           {
             text: 'Añadir a la receta',
             onPress: async () => {
-              await agregarPasosImportados(db, placaId, r.pasos);
+              await agregarPasosImportados(db, placaId, conversion.pasos, conversion.placasPorPanel);
               recargar();
             },
           },
@@ -73,6 +88,48 @@ export default function DetallePlaca() {
     } catch (e) {
       Alert.alert('Error al leer el Excel', String(e));
     }
+  }
+
+  /** Guarda el paso y, si hay pedidos en curso con esta placa, pregunta si aplicarlo también a ellos. */
+  async function editarPaso(paso: PasoPlaca, nuevo: NuevoPaso): Promise<boolean> {
+    const activos = await contarPedidosActivosConPaso(db, paso.id);
+    const guardarSolo = async (aplicarAPedidos: boolean) => {
+      await db.withTransactionAsync(async () => {
+        await actualizarPaso(db, paso.id, nuevo);
+        if (aplicarAPedidos) await aplicarPasoAPedidosActivos(db, paso.id, nuevo);
+      });
+      await recargar();
+    };
+
+    if (activos === 0) {
+      await guardarSolo(false);
+      return true;
+    }
+    return new Promise((resolver) =>
+      Alert.alert(
+        'Pedidos en curso',
+        `Hay ${activos} ${activos === 1 ? 'pedido en curso' : 'pedidos en curso'} de esta placa. ` +
+          '¿Aplicar también el cambio a esos pedidos? (lo ya registrado como hecho no cambia; ' +
+          'solo se recalculan los tiempos)',
+        [
+          { text: 'Cancelar', style: 'cancel', onPress: () => resolver(false) },
+          {
+            text: 'Solo la placa',
+            onPress: async () => {
+              await guardarSolo(false);
+              resolver(true);
+            },
+          },
+          {
+            text: 'Placa y pedidos',
+            onPress: async () => {
+              await guardarSolo(true);
+              resolver(true);
+            },
+          },
+        ],
+      ),
+    );
   }
 
   async function borrarPlaca() {
@@ -103,8 +160,19 @@ export default function DetallePlaca() {
         {placa.descripcion && <Texto secundario>{placa.descripcion}</Texto>}
         <Fila>
           <Dato etiqueta="Pasos" valor={pasos.length} />
-          <Dato etiqueta="Tiempo por placa" valor={formatearMinutos(minutosPorPlaca(pasos))} />
+          {placa.placasPorPanel ? (
+            <Dato etiqueta="Tiempo por panel" valor={formatearMinutos(minutosPorPlaca(pasos) * placa.placasPorPanel)} />
+          ) : (
+            <Dato etiqueta="Tiempo por panel" valor="—" />
+          )}
         </Fila>
+        <EditorPanel
+          placasPorPanel={placa.placasPorPanel}
+          onGuardar={async (n) => {
+            await actualizarPlacasPorPanel(db, placaId, n);
+            await recargar();
+          }}
+        />
         <FotoEditable
           titulo="Foto de la placa"
           nombre={placa.foto}
@@ -139,12 +207,14 @@ export default function DetallePlaca() {
         <TarjetaPaso
           key={paso.id}
           paso={paso}
+          placasPorPanel={placa.placasPorPanel}
           esPrimero={i === 0}
           esUltimo={i === pasos.length - 1}
           onMover={async (dir) => {
             await moverPaso(db, paso, dir);
             recargar();
           }}
+          onEditar={(nuevo) => editarPaso(paso, nuevo)}
           onEliminar={() =>
             Alert.alert('Eliminar paso', `¿Eliminar "${paso.nombre}"?`, [
               { text: 'Cancelar', style: 'cancel' },
@@ -162,6 +232,7 @@ export default function DetallePlaca() {
       ))}
 
       <FormularioPaso
+        placasPorPanel={placa.placasPorPanel}
         onGuardar={async (nuevo) => {
           await agregarPaso(db, placaId, nuevo);
           recargar();
@@ -169,10 +240,68 @@ export default function DetallePlaca() {
       />
       <Boton titulo="Importar pasos desde Excel" variante="secundario" onPress={importarExcel} />
       <Texto secundario>
-        Los cambios en los pasos no afectan a pedidos ya creados (cada pedido guarda su propia copia).
+        Cada pedido guarda su propia copia de los pasos. Al editar un paso se puede aplicar el cambio también a los
+        pedidos en curso.
       </Texto>
       <Boton titulo="Eliminar placa" variante="peligro" onPress={borrarPlaca} />
     </Pantalla>
+  );
+}
+
+/** Placas por panel: se ve y se edita en la cabecera de la placa. */
+function EditorPanel({
+  placasPorPanel,
+  onGuardar,
+}: {
+  placasPorPanel: number | null;
+  onGuardar: (n: number | null) => Promise<void>;
+}) {
+  const [editando, setEditando] = useState(false);
+  const [texto, setTexto] = useState('');
+
+  async function guardar() {
+    const n = parsearEntero(texto);
+    if (n === null || n <= 0) {
+      Alert.alert('Panel no válido', 'Indica cuántas placas lleva un panel (número entero mayor que 0).');
+      return;
+    }
+    try {
+      await onGuardar(n);
+      Keyboard.dismiss();
+      setEditando(false);
+    } catch (e) {
+      Alert.alert('No se pudo guardar', e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  if (editando) {
+    return (
+      <>
+        <Campo etiqueta="Placas por panel" valor={texto} onCambio={setTexto} teclado="number-pad" placeholder="Ej: 12" />
+        <Texto secundario>Los pasos definidos en paneles mantienen sus minutos por panel.</Texto>
+        <Fila>
+          <Boton titulo="Cancelar" variante="secundario" onPress={() => setEditando(false)} />
+          <Boton titulo="Guardar" onPress={guardar} />
+        </Fila>
+      </>
+    );
+  }
+  return (
+    <Fila>
+      <View style={{ flex: 1 }}>
+        <Texto>
+          {placasPorPanel ? `Panel: ${placasPorPanel} placas` : '⚠️ Falta indicar cuántas placas lleva un panel'}
+        </Texto>
+      </View>
+      <Boton
+        titulo={placasPorPanel ? 'Cambiar' : 'Indicar'}
+        variante="secundario"
+        onPress={() => {
+          setTexto(placasPorPanel ? String(placasPorPanel) : '');
+          setEditando(true);
+        }}
+      />
+    </Fila>
   );
 }
 
@@ -238,17 +367,39 @@ function resumenErrores(errores: { fila: number; mensaje: string }[]) {
 
 function TarjetaPaso({
   paso,
+  placasPorPanel,
   esPrimero,
   esUltimo,
   onMover,
   onEliminar,
+  onEditar,
 }: {
   paso: PasoPlaca;
+  placasPorPanel: number | null;
   esPrimero: boolean;
   esUltimo: boolean;
   onMover: (dir: -1 | 1) => void;
   onEliminar: () => void;
+  /** Devuelve true si se guardó (para cerrar el formulario). */
+  onEditar: (p: NuevoPaso) => Promise<boolean>;
 }) {
+  const [editando, setEditando] = useState(false);
+
+  if (editando) {
+    return (
+      <FormularioPaso
+        titulo={`Editar paso ${paso.orden}`}
+        textoBoton="Guardar cambios"
+        inicial={paso}
+        placasPorPanel={placasPorPanel}
+        onCancelar={() => setEditando(false)}
+        onGuardar={async (nuevo) => {
+          if (await onEditar(nuevo)) setEditando(false);
+        }}
+      />
+    );
+  }
+
   return (
     <Tarjeta>
       <Titulo>
@@ -258,67 +409,101 @@ function TarjetaPaso({
         {ETIQUETA_OPERACION[paso.tipo]}
         {paso.componente ? ` · ${paso.componente}` : ''}
       </Texto>
-      <Texto>
-        {paso.loteReferencia} placas = {paso.minutosLote} min → {formatearMinutos(minutosPorUnidad(paso))} / placa
-      </Texto>
+      <Texto>{describirTiempoPaso(paso)}</Texto>
+      {placasPorPanel ? (
+        <Texto secundario>→ {formatearMinutos(minutosPorUnidad(paso) * placasPorPanel)} / panel</Texto>
+      ) : null}
+      {!paso.panelesReferencia && (
+        <Texto secundario>Definido en placas: edítalo para pasarlo a paneles.</Texto>
+      )}
       <Fila>
         <Boton titulo="↑" variante="secundario" deshabilitado={esPrimero} onPress={() => onMover(-1)} />
         <Boton titulo="↓" variante="secundario" deshabilitado={esUltimo} onPress={() => onMover(1)} />
+        <Boton titulo="Editar" variante="secundario" onPress={() => setEditando(true)} />
         <Boton titulo="Eliminar" variante="peligro" onPress={onEliminar} />
       </Fila>
     </Tarjeta>
   );
 }
 
+/** Formulario para añadir un paso nuevo o, con `inicial`, editar uno existente. */
 function FormularioPaso({
   onGuardar,
+  inicial,
+  placasPorPanel,
+  titulo = 'Añadir paso',
+  textoBoton = 'Añadir paso',
+  onCancelar,
 }: {
-  onGuardar: (p: {
-    nombre: string;
-    tipo: TipoOperacion;
-    componente: string | null;
-    loteReferencia: number;
-    minutosLote: number;
-  }) => Promise<void>;
+  onGuardar: (p: NuevoPaso) => Promise<void>;
+  inicial?: NuevoPaso;
+  /** Los tiempos se piden por panel: sin placas por panel no se puede definir el paso. */
+  placasPorPanel: number | null;
+  titulo?: string;
+  textoBoton?: string;
+  onCancelar?: () => void;
 }) {
-  const [nombre, setNombre] = useState('');
-  const [tipo, setTipo] = useState<TipoOperacion | null>(null);
-  const [componente, setComponente] = useState('');
-  const [lote, setLote] = useState('10');
-  const [minutos, setMinutos] = useState('');
+  const inicialEnPaneles = inicial && placasPorPanel ? tiempoEnPaneles(inicial, placasPorPanel) : null;
+  const [nombre, setNombre] = useState(inicial?.nombre ?? '');
+  const [tipo, setTipo] = useState<TipoOperacion | null>(inicial?.tipo ?? null);
+  const [componente, setComponente] = useState(inicial?.componente ?? '');
+  const [paneles, setPaneles] = useState(inicialEnPaneles ? String(inicialEnPaneles.paneles) : '');
+  const [minutos, setMinutos] = useState(
+    inicialEnPaneles ? String(inicialEnPaneles.minutos).replace('.', ',') : '',
+  );
 
   function cambiarNombre(v: string) {
     setNombre(v);
-    // Sugerir tipo/componente a partir del verbo ("Soldar electrolítico")
+    // Al añadir, sugerir tipo/componente a partir del verbo ("Soldar electrolítico").
+    // Al editar no, para no pisar lo que ya estaba elegido.
+    if (inicial) return;
     const sugerido = interpretarNombre(v);
     setTipo(sugerido.tipo);
     setComponente(sugerido.componente ?? '');
   }
 
+  const panelesN = parsearEntero(paneles);
+  const minutosN = parsearNumero(minutos);
+  const valido = placasPorPanel !== null && panelesN !== null && panelesN > 0 && minutosN !== null && minutosN >= 0;
+  const vistaPrevia = valido
+    ? `${formatearMinutos(minutosN / panelesN)} por panel · ${panelesN * placasPorPanel} placas`
+    : null;
+
+  if (!placasPorPanel) {
+    return (
+      <Tarjeta>
+        <Titulo>{titulo}</Titulo>
+        <Texto>Los tiempos se indican por panel. Indica primero cuántas placas lleva un panel (arriba, en la ficha).</Texto>
+        {onCancelar && <Boton titulo="Cerrar" variante="secundario" onPress={onCancelar} />}
+      </Tarjeta>
+    );
+  }
+
   async function guardar() {
-    const loteN = parsearEntero(lote);
-    const minutosN = parsearNumero(minutos);
-    if (nombre.trim() === '' || loteN === null || loteN <= 0 || minutosN === null || minutosN < 0) {
-      Alert.alert('Datos no válidos', 'Indica nombre, nº de placas (entero > 0) y minutos.');
+    if (nombre.trim() === '' || !valido || placasPorPanel === null) {
+      Alert.alert('Datos no válidos', 'Indica nombre, nº de paneles (entero > 0) y minutos.');
       return;
     }
     await onGuardar({
       nombre: nombre.trim(),
       tipo: tipo ?? 'otro',
       componente: componente.trim() || null,
-      loteReferencia: loteN,
-      minutosLote: minutosN,
+      loteReferencia: panelesN! * placasPorPanel,
+      minutosLote: minutosN!,
+      panelesReferencia: panelesN,
     });
     Keyboard.dismiss();
+    if (inicial) return; // al editar, el formulario lo cierra quien lo abrió
     setNombre('');
     setTipo(null);
     setComponente('');
+    setPaneles('');
     setMinutos('');
   }
 
   return (
     <Tarjeta>
-      <Titulo>Añadir paso</Titulo>
+      <Titulo>{titulo}</Titulo>
       <Campo etiqueta="Nombre" valor={nombre} onCambio={cambiarNombre} placeholder="Ej: Puntear electrolítico" />
       <Selector
         opciones={TIPOS_OPERACION.map((t) => ({ valor: t, etiqueta: ETIQUETA_OPERACION[t] }))}
@@ -327,11 +512,22 @@ function FormularioPaso({
       />
       <Campo etiqueta="Componente" valor={componente} onCambio={setComponente} placeholder="Ej: electrolítico" />
       <Fila>
-        <Campo etiqueta="Nº placas" valor={lote} onCambio={setLote} teclado="number-pad" flex />
+        <Campo
+          etiqueta={`Nº paneles (${placasPorPanel} placas)`}
+          valor={paneles}
+          onCambio={setPaneles}
+          teclado="number-pad"
+          placeholder="Ej: 50"
+          flex
+        />
         <Texto>=</Texto>
         <Campo etiqueta="Minutos" valor={minutos} onCambio={setMinutos} teclado="decimal-pad" flex />
       </Fila>
-      <Boton titulo="Añadir paso" onPress={guardar} />
+      {vistaPrevia && <Texto secundario>→ {vistaPrevia}</Texto>}
+      <Fila>
+        {onCancelar && <Boton titulo="Cancelar" variante="secundario" onPress={onCancelar} />}
+        <Boton titulo={textoBoton} onPress={guardar} />
+      </Fila>
     </Tarjeta>
   );
 }

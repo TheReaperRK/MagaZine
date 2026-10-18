@@ -44,6 +44,8 @@ export type Placa = {
   nombre: string;
   descripcion: string | null;
   encajado: Encajado | null;
+  /** Placas que vienen en un panel (p. ej. 12). null = no se trabaja por paneles. */
+  placasPorPanel: number | null;
   /** Nombre del archivo en la carpeta de fotos de la app (no ruta completa). */
   foto: string | null;
   fotoEncajado: string | null;
@@ -53,6 +55,7 @@ export type Placa = {
 /**
  * Tiempo de un paso expresado como en los Excel de la empresa:
  * "10 placas = 54 min" -> loteReferencia = 10, minutosLote = 54.
+ * loteReferencia está SIEMPRE en placas (los cálculos no saben de paneles).
  */
 export type TiempoPaso = {
   loteReferencia: number;
@@ -67,6 +70,11 @@ export type PasoPlaca = TiempoPaso & {
   nombre: string;
   tipo: TipoOperacion;
   componente: string | null;
+  /**
+   * Si el tiempo se definió en paneles ("50 paneles = 60 min"), nº de paneles.
+   * Entonces loteReferencia = panelesReferencia × placasPorPanel de la placa.
+   */
+  panelesReferencia: number | null;
 };
 
 export type Pedido = {

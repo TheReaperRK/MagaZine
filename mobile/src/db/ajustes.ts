@@ -2,7 +2,12 @@
 
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { horarioDesdeJson, type Horario } from '@/domain/horario';
+
 export const HORAS_JORNADA_POR_DEFECTO = 8;
+
+/** Horario semanal (JSON). Si no existe, se usa HORARIO_POR_DEFECTO. */
+const CLAVE_HORARIO = 'horario';
 
 /** Fecha ISO de la última copia de seguridad exportada (o restaurada). */
 const CLAVE_ULTIMA_COPIA = 'ultima_copia';
@@ -27,6 +32,14 @@ export async function obtenerHorasJornada(db: SQLiteDatabase): Promise<number> {
 
 export async function guardarHorasJornada(db: SQLiteDatabase, horas: number) {
   await guardarAjuste(db, 'horas_jornada', String(horas));
+}
+
+export async function obtenerHorario(db: SQLiteDatabase): Promise<Horario> {
+  return horarioDesdeJson(await obtenerAjuste(db, CLAVE_HORARIO));
+}
+
+export async function guardarHorario(db: SQLiteDatabase, horario: Horario) {
+  await guardarAjuste(db, CLAVE_HORARIO, JSON.stringify(horario));
 }
 
 export async function obtenerUltimaCopia(db: SQLiteDatabase): Promise<string | null> {

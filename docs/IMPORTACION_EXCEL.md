@@ -32,11 +32,27 @@ Busca en las 20 primeras filas una fila de cabecera con tres columnas reconocibl
 | Cortar pata electrolítico| 10     | 5       |
 ```
 
+También se acepta una columna **Paneles** en lugar de Placas, y una columna **Placas por panel**:
+
+```
+| Paso    | Paneles | Placas por panel | Minutos |
+| Soldar  | 50      | 12               | 60      |
+```
+
 ### B) Texto libre en una celda
 ```
 Puntear electrolítico; 10 placas = 54 min
+Soldar electrolítico; 50 paneles (12 placas x panel) = 60 min
+Cortar; 20 paneles = 30 min
 ```
-Separador `;` `:` `,` o `-`. Unidad opcional (`placas`, `uds`…). Decimales con coma o punto.
+Separador `;` `:` `,` o `-`. Unidad opcional (`placas`, `uds`, `paneles`…). Decimales con coma o punto.
+El paréntesis de placas por panel acepta `x`, `por` o `/`.
+
+### Paneles al importar
+- Los pasos en paneles se convierten a placas con las **placas por panel de la placa**.
+- Si la placa aún no las tiene y el Excel las indica, se guardan en la placa (se avisa antes de importar).
+- Si el Excel y la placa no coinciden, o hay pasos en paneles sin saber cuántas placas lleva un panel, no se
+  importa y se explica por qué.
 
 ### Deducción automática
 - **Tipo** por el verbo inicial: puntear → punteado, soldar → soldadura, cortar → corte,

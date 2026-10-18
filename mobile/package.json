@@ -1,6 +1,6 @@
 {
   "name": "magazine",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "main": "expo-router/entry",
   "dependencies": {
     "expo": "~57.0.30",

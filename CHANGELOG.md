@@ -3,6 +3,24 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Versionado semántico: `MAYOR.MENOR.PARCHE`. La versión de la app está en `mobile/app.json`.
 
+## [0.4.0] — 2026-10-18
+
+### Añadido
+- **Planificación por calendario** de un pedido: desde la hora actual, para el día elegido muestra placas y cajas
+  completas al empezar y al acabar la jornada, hora a hora, a qué hora se cierra cada caja, qué hacer para la
+  siguiente caja y el fin estimado del pedido. Estrategia óptima caja a caja, contando lo hecho y lo entregado.
+  Permite indicar el nº de operarios. El día de fin del pedido se marca en el calendario con la hora (🏁) y los
+  días posteriores no se pueden elegir.
+- Horario de trabajo editable en Ajustes (por defecto L–J 7–15, V 7–14, 20 min de descanso a las 10:00).
+- Fin estimado del pedido según el horario en el detalle del pedido.
+- Foto de la placa en la lista y en el detalle de pedidos (ampliable).
+- Editar los pasos de una placa (tiempos, nombre, tipo, componente), con vista previa del tiempo por placa.
+  Si hay pedidos en curso con esa placa, se pregunta si aplicar el cambio también a ellos.
+- **Paneles:** placas por panel obligatorio en la placa; los tiempos de los pasos se piden y muestran
+  **por panel** ("50 paneles (12 placas x panel) = 60 min" → 1,2 min/panel); los pasos antiguos en placas se
+  pasan a paneles al editarlos; avance registrable en paneles; equivalencias en paneles en pedidos y
+  calendario; importación de Excel con paneles. Esquema de BD v5.
+
 ## [0.3.0] — 2026-10-18
 
 ### Añadido

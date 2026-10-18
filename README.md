@@ -7,7 +7,7 @@ avance (total o parcial) y gestionar entregas parciales.
 - **Plataforma prioritaria:** iOS (iPhone / iPad).
 - **Plataforma secundaria:** Android (mismo código; ver [docs/IOS_ANDROID.md](docs/IOS_ANDROID.md)).
 - **Datos:** 100 % locales en el dispositivo (SQLite). Sin servidor ni cuentas.
-- **Estado:** v0.3.0, base funcional (MVP) con copia de seguridad, fotos y encajado. Ver [TAREAS.md](TAREAS.md).
+- **Estado:** v0.4.0, base funcional (MVP) con copia de seguridad, fotos, encajado y planificación por calendario. Ver [TAREAS.md](TAREAS.md).
 
 ## Qué hace hoy
 
@@ -15,10 +15,14 @@ avance (total o parcial) y gestionar entregas parciales.
 |---|---|
 | Crear placas (modelo de producto) con su receta de pasos | ✅ |
 | Paso = "N placas = M minutos" (p. ej. *Puntear electrolítico; 10 placas = 54 min*) | ✅ |
-| Reordenar / eliminar pasos | ✅ |
+| Paneles: "50 paneles (12 placas x panel) = 60 min", avance en paneles | ✅ |
+| Editar (tiempos), reordenar y eliminar pasos | ✅ |
 | Foto de la placa y del encajado (cámara o galería) | ✅ |
 | Encajado: por separadores (separadores, A × B, tapa) o por peines (pisos, peines, largos, por alojamiento, tapa) | ✅ |
 | Placas por caja y nº de cajas por pedido / entrega | ✅ |
+| Planificación por calendario: cajas completas por día y hora (caja a caja, desde ahora) | ✅ |
+| Horario de trabajo editable y fin estimado del pedido | ✅ |
+| Foto de la placa en pedidos | ✅ |
 | Importar pasos desde Excel (formato provisional) | ✅ provisional |
 | Crear pedido (p. ej. 500 placas) y ver el tiempo total estimado | ✅ |
 | Registrar avance parcial de un paso o finalizarlo | ✅ |

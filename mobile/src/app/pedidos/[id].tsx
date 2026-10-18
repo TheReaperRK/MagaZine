@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { Alert, Keyboard } from 'react-native';
 
 import { ETIQUETA_ESTADO } from '@/components/etiquetas';
-import { BarraProgreso, Boton, Campo, Dato, Fila, Pantalla, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
-import { obtenerHorasJornada } from '@/db/ajustes';
+import { BarraProgreso, Boton, Campo, Dato, Fila, Pantalla, Selector, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
+import { FotoVista } from '@/components/foto';
+import { obtenerHorario, obtenerHorasJornada } from '@/db/ajustes';
 import {
   cancelarPedido,
   eliminarEntrega,
@@ -20,6 +21,9 @@ import {
 import { pendientePaso, planEntregaParcial, validarEntrega, validarRegistroProgreso } from '@/domain/calculos';
 import { cajasNecesarias, capacidad, describirCajas } from '@/domain/encajado';
 import { formatearJornadas, formatearMinutos, formatearPorcentaje, parsearEntero } from '@/domain/formato';
+import { formatearDia, formatearHoraDe } from '@/domain/horario';
+import { formatearPaneles, formatearPlacas, loteEnPlacas, type UnidadLote } from '@/domain/paneles';
+import { finEstimadoPedido } from '@/domain/planificacion';
 import type { PasoPedido } from '@/domain/tipos';
 import { useCargar } from '@/hooks/useCargar';
 
@@ -27,7 +31,11 @@ export default function DetallePedido() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const pedidoId = Number(id);
   const { db, datos, recargar } = useCargar(
-    async (db) => ({ detalle: await obtenerPedido(db, pedidoId), horasJornada: await obtenerHorasJornada(db) }),
+    async (db) => ({
+      detalle: await obtenerPedido(db, pedidoId),
+      horasJornada: await obtenerHorasJornada(db),
+      horario: await obtenerHorario(db),
+    }),
     [pedidoId],
   );
   const [cantidadEntrega, setCantidadEntrega] = useState('');
@@ -73,14 +81,35 @@ export default function DetallePedido() {
   const cajasLlenasDisponibles = porCaja > 0 ? cajasNecesarias(resumen.unidadesDisponibles, porCaja).llenas : 0;
   const nEntrega = parsearEntero(cantidadEntrega);
 
+  // Fin estimado con el horario real (1 operario, terminando caja a caja)
+  const finEstimado = cancelado
+    ? null
+    : finEstimadoPedido(
+        {
+          pasos,
+          cantidad: pedido.cantidad,
+          entregadas: resumen.unidadesEntregadas,
+          porCaja: porCaja || null,
+          horario: datos.horario,
+          operarios: 1,
+        },
+        new Date(),
+      );
+
   return (
     <Pantalla>
       <Stack.Screen options={{ title: pedido.referencia }} />
 
       <Tarjeta>
+        <FotoVista nombre={placa.foto} />
         <Titulo>
           {pedido.cantidad} × {placa.codigo} · {placa.nombre}
         </Titulo>
+        {placa.placasPorPanel && (
+          <Texto secundario>
+            {formatearPlacas(pedido.cantidad, placa.placasPorPanel)} · panel de {placa.placasPorPanel} placas
+          </Texto>
+        )}
         <Texto secundario>
           {ETIQUETA_ESTADO[pedido.estado]}
           {pedido.cliente ? ` · ${pedido.cliente}` : ''}
@@ -94,6 +123,11 @@ export default function DetallePedido() {
         </Fila>
         {resumen.minutosRestantes > 0 && (
           <Texto secundario>Restante ≈ {formatearJornadas(resumen.minutosRestantes, horasJornada)}</Texto>
+        )}
+        {finEstimado && (
+          <Texto secundario>
+            🗓 Fin estimado: {formatearDia(finEstimado)} a las {formatearHoraDe(finEstimado)} (según horario, 1 operario)
+          </Texto>
         )}
         <Fila>
           <Dato etiqueta="Terminadas" valor={resumen.unidadesTerminadas} />
@@ -110,6 +144,13 @@ export default function DetallePedido() {
         {pedido.notas && <Texto secundario>{pedido.notas}</Texto>}
       </Tarjeta>
 
+      {!cancelado && resumen.unidadesTerminadas < pedido.cantidad && (
+        <Boton
+          titulo="🗓 Planificar por calendario"
+          onPress={() => router.push({ pathname: '/pedidos/planificar', params: { id: pedidoId } })}
+        />
+      )}
+
       <Titulo>Pasos</Titulo>
       {pasos.length === 0 && <Vacio texto="Este pedido no tiene pasos." />}
       {pasos.map((paso) => (
@@ -117,6 +158,7 @@ export default function DetallePedido() {
           key={paso.id}
           paso={paso}
           cantidadPedido={pedido.cantidad}
+          placasPorPanel={placa.placasPorPanel}
           deshabilitado={cancelado}
           onRegistrar={(n) => registrar(paso, n, 'manual')}
           onFinalizar={() => {
@@ -250,6 +292,7 @@ export default function DetallePedido() {
 function TarjetaPasoPedido({
   paso,
   cantidadPedido,
+  placasPorPanel,
   deshabilitado,
   onRegistrar,
   onFinalizar,
@@ -258,6 +301,8 @@ function TarjetaPasoPedido({
 }: {
   paso: PasoPedido;
   cantidadPedido: number;
+  /** Si la placa va en paneles, el avance se puede apuntar en paneles. */
+  placasPorPanel: number | null;
   deshabilitado: boolean;
   onRegistrar: (cantidad: number) => Promise<boolean>;
   onFinalizar: () => void;
@@ -266,6 +311,11 @@ function TarjetaPasoPedido({
 }) {
   const db = useSQLiteContext();
   const [cantidad, setCantidad] = useState('');
+  const [unidad, setUnidad] = useState<UnidadLote>(placasPorPanel ? 'paneles' : 'placas');
+  const unidadEfectiva: UnidadLote = placasPorPanel ? unidad : 'placas';
+  const cantidadN = parsearEntero(cantidad);
+  const placasARegistrar =
+    cantidadN !== null && cantidadN > 0 ? loteEnPlacas(cantidadN, unidadEfectiva, placasPorPanel) : null;
   const [verHistorial, setVerHistorial] = useState(false);
   const [historial, setHistorial] = useState<Awaited<ReturnType<typeof listarRegistros>>>([]);
   const pendiente = pendientePaso(paso, cantidadPedido);
@@ -283,19 +333,42 @@ function TarjetaPasoPedido({
       </Titulo>
       <BarraProgreso fraccion={paso.cantidadCompletada / cantidadPedido} />
       <Texto secundario>
-        {paso.cantidadCompletada}/{cantidadPedido} placas · quedan {formatearMinutos(pendiente.minutos)}
+        {paso.cantidadCompletada}/{cantidadPedido} placas
+        {placasPorPanel
+          ? ` (${formatearPaneles(paso.cantidadCompletada, placasPorPanel)} de ${formatearPaneles(cantidadPedido, placasPorPanel)})`
+          : ''}{' '}
+        · quedan {formatearMinutos(pendiente.minutos)}
       </Texto>
       {!hecho && !deshabilitado && (
         <>
+          {placasPorPanel && (
+            <Selector<UnidadLote>
+              opciones={[
+                { valor: 'paneles', etiqueta: 'Paneles' },
+                { valor: 'placas', etiqueta: 'Placas' },
+              ]}
+              valor={unidad}
+              onCambio={setUnidad}
+            />
+          )}
           <Fila>
-            <Campo etiqueta="Placas hechas" valor={cantidad} onCambio={setCantidad} teclado="number-pad" flex />
+            <Campo
+              etiqueta={unidadEfectiva === 'paneles' ? 'Paneles hechos' : 'Placas hechas'}
+              valor={cantidad}
+              onCambio={setCantidad}
+              teclado="number-pad"
+              flex
+            />
             <Boton
               titulo="Registrar"
               onPress={async () => {
-                if (await onRegistrar(parsearEntero(cantidad) ?? 0)) setCantidad('');
+                if (await onRegistrar(placasARegistrar ?? 0)) setCantidad('');
               }}
             />
           </Fila>
+          {unidadEfectiva === 'paneles' && placasARegistrar !== null && (
+            <Texto secundario>= {placasARegistrar} placas</Texto>
+          )}
           <Boton titulo="Finalizar paso" variante="secundario" onPress={onFinalizar} />
         </>
       )}

@@ -5,14 +5,17 @@
 | **Placa** | Modelo de producto que se fabrica (una referencia de placa) | `Placa`, tabla `placas` |
 | **Receta** | Lista ordenada de pasos para fabricar una placa | `PasoPlaca[]`, tabla `pasos_placa` |
 | **Paso** | Una operación del proceso: "Puntear electrolítico" | `PasoPlaca` / `PasoPedido` |
-| **Tiempo de referencia** | "10 placas = 54 min" tal como viene en el Excel | `loteReferencia`, `minutosLote` |
+| **Tiempo de referencia** | "10 placas = 54 min" o "50 paneles = 60 min", tal como viene en el Excel | `loteReferencia` (siempre en placas), `panelesReferencia`, `minutosLote` |
+| **Panel** | Conjunto de placas que vienen juntas (p. ej. 12). Los tiempos del taller se miden por paneles | `placasPorPanel`, `paneles.ts` |
 | **Min/placa** | Tiempo de un paso para una sola placa (54/10 = 5,4) | `minutosPorUnidad()` |
 | **Pedido** | Encargo de fabricar N placas de un modelo | `Pedido`, tabla `pedidos` |
 | **Avance / registro** | "He hecho N placas de este paso" | `RegistroProgreso` |
 | **Finalizar paso** | Marcar como hechas todas las placas que faltan en un paso | origen `finalizar` |
 | **Terminada** | Placa que ha pasado por todos los pasos | `unidadesTerminadas()` |
 | **Entrega parcial** | Entregar parte del pedido antes de terminarlo entero | `Entrega` |
-| **Jornada** | Día de trabajo de N horas (Ajustes) | `aJornadas()` |
+| **Jornada** | Día de trabajo con entrada, salida y descanso (Ajustes → Horario) | `Jornada`, `horario.ts` |
+| **Trabajo efectivo** | Minutos de la jornada sin el descanso (L–J 460, V 400) | `minutosEfectivos()` |
+| **Caja a caja** | Estrategia de planificación: todos los pasos de una caja antes de empezar la siguiente | `planificacion.ts` |
 | **Encajado** | Cómo se colocan las placas en la caja | `Encajado`, columnas `encajado_*` |
 | **Por separadores** | Encajado en pisos separados por láminas; se indican separadores, placas por lado (7 × 7) y tapa | tipo `separadores` |
 | **Tapa** | Cierre de la caja. En separadores, el último separador hace de tapa: 16 separadores con tapa = 15 pisos útiles | `conTapa` |

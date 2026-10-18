@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { interpretarNombre, parsearFilas } from '../importacion.ts';
+import { convertirImportados, interpretarNombre, parsearFilas } from '../importacion.ts';
 
 test('formato texto libre (ejemplo de la empresa)', () => {
   const r = parsearFilas([
@@ -18,6 +18,8 @@ test('formato texto libre (ejemplo de la empresa)', () => {
     tipo: 'punteado',
     componente: 'electrolítico',
     loteReferencia: 10,
+    unidad: 'placas',
+    placasPorPanel: null,
     minutosLote: 54,
   });
   assert.equal(r.pasos[2].tipo, 'corte');
@@ -37,6 +39,61 @@ test('formato tabla con cabeceras', () => {
   assert.equal(r.pasos.length, 2);
   assert.equal(r.pasos[1].minutosLote, 30.5);
   assert.deepEqual(r.errores, [{ fila: 7, mensaje: 'Minutos no válidos en "Sin tiempo".' }]);
+});
+
+test('texto libre por paneles (ejemplo de la empresa)', () => {
+  const r = parsearFilas([
+    ['Soldar electrolítico; 50 paneles (12 placas x panel) = 60 min'],
+    ['Puntear; 20 paneles = 30 min'],
+    ['Cortar; 1 panel (12 placas por panel) = 2 min'],
+  ]);
+  assert.deepEqual(r.errores, []);
+  assert.deepEqual(
+    r.pasos.map((p) => [p.loteReferencia, p.unidad, p.placasPorPanel, p.minutosLote]),
+    [
+      [50, 'paneles', 12, 60],
+      [20, 'paneles', null, 30],
+      [1, 'paneles', 12, 2],
+    ],
+  );
+});
+
+test('tabla con columna de paneles y de placas por panel', () => {
+  const r = parsearFilas([
+    ['Paso', 'Paneles', 'Placas por panel', 'Minutos'],
+    ['Soldar', 50, 12, 60],
+  ]);
+  assert.deepEqual(r.errores, []);
+  assert.equal(r.pasos[0].unidad, 'paneles');
+  assert.equal(r.pasos[0].loteReferencia, 50);
+  assert.equal(r.pasos[0].placasPorPanel, 12);
+});
+
+test('convertir importados a placas', () => {
+  const { pasos } = parsearFilas([
+    ['Soldar; 50 paneles (12 placas x panel) = 60 min'],
+    ['Cortar; 10 placas = 5 min'],
+  ]);
+  // La placa aún no tiene placas por panel: se toman del Excel
+  const r = convertirImportados(pasos, null);
+  assert.equal(r.ok, true);
+  if (r.ok) {
+    assert.equal(r.placasPorPanel, 12);
+    assert.deepEqual(
+      r.pasos.map((p) => [p.loteReferencia, p.panelesReferencia]),
+      [
+        [600, 50],
+        [10, null],
+      ],
+    );
+  }
+  // Contradicción con la placa
+  assert.equal(convertirImportados(pasos, 10).ok, false);
+  // Paneles sin saber cuántas placas lleva un panel
+  const sinDato = parsearFilas([['Puntear; 20 paneles = 30 min']]).pasos;
+  assert.equal(convertirImportados(sinDato, null).ok, false);
+  const conPlaca = convertirImportados(sinDato, 12);
+  assert.equal(conPlaca.ok && conPlaca.pasos[0].loteReferencia, 240);
 });
 
 test('fila no reconocida', () => {

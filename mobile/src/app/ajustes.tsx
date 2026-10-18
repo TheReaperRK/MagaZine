@@ -3,18 +3,22 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { EditorHorario } from '@/components/editorHorario';
 import { Boton, Campo, Pantalla, Tarjeta, Texto, Titulo } from '@/components/ui';
-import { guardarHorasJornada, obtenerHorasJornada } from '@/db/ajustes';
+import { guardarHorario, guardarHorasJornada, obtenerHorario, obtenerHorasJornada } from '@/db/ajustes';
 import { VERSION_ESQUEMA } from '@/db/migraciones';
 import { parsearNumero } from '@/domain/formato';
 import { useCargar } from '@/hooks/useCargar';
 
 export default function Ajustes() {
-  const { db, datos } = useCargar((db) => obtenerHorasJornada(db), []);
+  const { db, datos } = useCargar(
+    async (db) => ({ horas: await obtenerHorasJornada(db), horario: await obtenerHorario(db) }),
+    [],
+  );
   const [horas, setHoras] = useState('');
 
   useEffect(() => {
-    if (datos !== null) setHoras(String(datos));
+    if (datos !== null) setHoras(String(datos.horas));
   }, [datos]);
 
   async function guardar() {
@@ -30,8 +34,23 @@ export default function Ajustes() {
   return (
     <Pantalla>
       <Tarjeta>
-        <Titulo>Jornada laboral</Titulo>
-        <Texto secundario>Se usa para convertir minutos en jornadas de trabajo.</Texto>
+        <Titulo>Horario de trabajo</Titulo>
+        <Texto secundario>
+          Se usa en la planificación por calendario y en la fecha estimada de fin de los pedidos.
+        </Texto>
+        {datos && (
+          <EditorHorario
+            horario={datos.horario}
+            onGuardar={async (h) => {
+              await guardarHorario(db, h);
+              Alert.alert('Guardado', 'Horario actualizado.');
+            }}
+          />
+        )}
+      </Tarjeta>
+      <Tarjeta>
+        <Titulo>Jornada para estimaciones rápidas</Titulo>
+        <Texto secundario>Convierte minutos en "jornadas" en los resúmenes (no se usa en el calendario).</Texto>
         <Campo etiqueta="Horas por jornada" valor={horas} onCambio={setHoras} teclado="decimal-pad" />
         <Boton titulo="Guardar" onPress={guardar} />
       </Tarjeta>

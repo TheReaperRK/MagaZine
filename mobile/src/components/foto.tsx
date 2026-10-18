@@ -98,6 +98,25 @@ export function FotoEditable({
   );
 }
 
+/** Foto de solo lectura; al tocarla se ve a pantalla completa. No muestra nada si no hay foto. */
+export function FotoVista({ nombre, alto = 160 }: { nombre: string | null; alto?: number }) {
+  const [ampliada, setAmpliada] = useState(false);
+  if (!nombre) return null;
+  return (
+    <>
+      <Pressable onPress={() => setAmpliada(true)}>
+        <Image source={{ uri: uriFoto(nombre) }} style={[estilos.miniatura, { height: alto }]} resizeMode="cover" />
+      </Pressable>
+      <Modal visible={ampliada} animationType="fade" onRequestClose={() => setAmpliada(false)}>
+        <Pressable style={estilos.ampliadaFondo} onPress={() => setAmpliada(false)}>
+          <Image source={{ uri: uriFoto(nombre) }} style={estilos.ampliada} resizeMode="contain" />
+          <Text style={estilos.ampliadaCerrar}>Toca para cerrar</Text>
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
+
 /** Miniatura pequeña para listas. */
 export function MiniaturaFoto({ nombre }: { nombre: string | null }) {
   if (!nombre) return <View style={[estilos.mini, { backgroundColor: colores.fondo }]} />;

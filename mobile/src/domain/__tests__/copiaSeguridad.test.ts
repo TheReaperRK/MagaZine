@@ -12,7 +12,7 @@ import {
   type TablasCopia,
 } from '../copiaSeguridad.ts';
 
-const VERSION = 4;
+const VERSION = 5;
 
 function tablasEjemplo(): TablasCopia {
   return {
@@ -33,6 +33,7 @@ function tablasEjemplo(): TablasCopia {
         encajado_lado_b: null,
         encajado_por_alojamiento: 2,
         encajado_con_tapa: 1,
+        placas_por_panel: 12,
       },
     ],
     pasos_placa: [
@@ -43,8 +44,9 @@ function tablasEjemplo(): TablasCopia {
         nombre: 'Puntear electrolítico',
         tipo: 'punteado',
         componente: 'electrolítico',
-        lote_referencia: 10,
-        minutos_lote: 54,
+        lote_referencia: 600,
+        minutos_lote: 60,
+        paneles_referencia: 50,
       },
     ],
     pedidos: [
@@ -114,10 +116,13 @@ test('rechaza copias de versiones más nuevas', () => {
 test('convierte copias v1 (formato 1, sin fotos ni encajado)', () => {
   const t = tablasEjemplo();
   for (const p of t.placas) {
-    for (const col of Object.keys(p).filter((c) => c === 'foto' || c.startsWith('foto_') || c.startsWith('encajado_'))) {
+    for (const col of Object.keys(p).filter(
+      (c) => c === 'foto' || c.startsWith('foto_') || c.startsWith('encajado_') || c === 'placas_por_panel',
+    )) {
       delete p[col];
     }
   }
+  for (const s of t.pasos_placa) delete s.paneles_referencia;
   const v1 = idaYVuelta({ ...crearCopia(t, {}, { ...meta, versionEsquema: 1 }), formato: 1 });
   delete v1.archivos;
 
@@ -139,7 +144,9 @@ test('convierte copias v2 (encajado sin datos de capacidad)', () => {
     delete p.encajado_lado_b;
     delete p.encajado_por_alojamiento;
     delete p.encajado_con_tapa;
+    delete p.placas_por_panel;
   }
+  for (const s of t.pasos_placa) delete s.paneles_referencia;
   const r = validarCopia(idaYVuelta(crearCopia(t, fotos, { ...meta, versionEsquema: 2 })), VERSION);
   assert.equal(r.ok, true);
   if (r.ok) {
@@ -154,13 +161,32 @@ test('convierte copias v2 (encajado sin datos de capacidad)', () => {
 test('convierte copias v3 (sin tapa registrada)', () => {
   const t = tablasEjemplo();
   t.placas.push({ ...t.placas[0], id: 2, codigo: 'PL-2', encajado_tipo: 'separadores', encajado_lado_a: 7, encajado_lado_b: 7 });
-  for (const p of t.placas) delete p.encajado_con_tapa;
+  for (const p of t.placas) {
+    delete p.encajado_con_tapa;
+    delete p.placas_por_panel;
+  }
+  for (const s of t.pasos_placa) delete s.paneles_referencia;
   const r = validarCopia(idaYVuelta(crearCopia(t, fotos, { ...meta, versionEsquema: 3 })), VERSION);
   assert.equal(r.ok, true);
   if (r.ok) {
     assert.equal(r.copia.tablas.placas[0].encajado_con_tapa, 0); // peines
     assert.equal(r.copia.tablas.placas[1].encajado_con_tapa, null); // separadores: sin contestar
   }
+});
+
+test('convierte copias v4 (sin paneles)', () => {
+  const t = tablasEjemplo();
+  for (const p of t.placas) delete p.placas_por_panel;
+  for (const s of t.pasos_placa) delete s.paneles_referencia;
+  const r = validarCopia(idaYVuelta(crearCopia(t, fotos, { ...meta, versionEsquema: 4 })), VERSION);
+  assert.equal(r.ok, true);
+  if (r.ok) {
+    assert.equal(r.copia.tablas.placas[0].placas_por_panel, null);
+    assert.equal(r.copia.tablas.pasos_placa[0].paneles_referencia, null);
+  }
+  const t2 = tablasEjemplo();
+  t2.placas[0].placas_por_panel = 0;
+  assert.equal(validarCopia(copiaEjemplo(t2), VERSION).ok, false);
 });
 
 test('la tapa solo admite 0, 1 o vacío', () => {

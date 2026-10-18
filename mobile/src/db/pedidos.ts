@@ -77,7 +77,13 @@ export type NuevoPedido = {
 export type PedidoDetalle = {
   pedido: Pedido;
   /** Encajado actual de la placa (no se copia en el pedido). */
-  placa: { codigo: string; nombre: string; encajado: Encajado | null };
+  placa: {
+    codigo: string;
+    nombre: string;
+    encajado: Encajado | null;
+    foto: string | null;
+    placasPorPanel: number | null;
+  };
   pasos: PasoPedido[];
   entregas: Entrega[];
   resumen: ResumenPedido;
@@ -86,6 +92,7 @@ export type PedidoDetalle = {
 export type PedidoListado = Pedido & {
   placaCodigo: string;
   placaNombre: string;
+  placaFoto: string | null;
   resumen: ResumenPedido;
 };
 
@@ -135,8 +142,16 @@ async function totalEntregado(db: SQLiteDatabase, pedidoId: number): Promise<num
 }
 
 export async function obtenerPedido(db: SQLiteDatabase, id: number): Promise<PedidoDetalle | null> {
-  const f = await db.getFirstAsync<FilaPedido & ColumnasEncajado & { placa_codigo: string; placa_nombre: string }>(
-    `SELECT p.*, pl.codigo AS placa_codigo, pl.nombre AS placa_nombre,
+  const f = await db.getFirstAsync<
+    FilaPedido &
+      ColumnasEncajado & {
+        placa_codigo: string;
+        placa_nombre: string;
+        placa_foto: string | null;
+        placas_por_panel: number | null;
+      }
+  >(
+    `SELECT p.*, pl.codigo AS placa_codigo, pl.nombre AS placa_nombre, pl.foto AS placa_foto, pl.placas_por_panel,
             pl.encajado_tipo, pl.encajado_pisos, pl.encajado_peines, pl.encajado_largos,
             pl.encajado_lado_a, pl.encajado_lado_b, pl.encajado_por_alojamiento, pl.encajado_con_tapa
      FROM pedidos p JOIN placas pl ON pl.id = p.placa_id WHERE p.id = ?`,
@@ -154,7 +169,13 @@ export async function obtenerPedido(db: SQLiteDatabase, id: number): Promise<Ped
   const entregado = entregas.reduce((t, e) => t + e.cantidad, 0);
   return {
     pedido: aPedido(f),
-    placa: { codigo: f.placa_codigo, nombre: f.placa_nombre, encajado: encajadoDesdeColumnas(f) },
+    placa: {
+      codigo: f.placa_codigo,
+      nombre: f.placa_nombre,
+      encajado: encajadoDesdeColumnas(f),
+      foto: f.placa_foto,
+      placasPorPanel: f.placas_por_panel,
+    },
     pasos,
     entregas: entregas.map((e) => ({
       id: e.id,
@@ -175,8 +196,10 @@ export async function listarPedidos(
   db: SQLiteDatabase,
   { soloActivos }: { soloActivos: boolean },
 ): Promise<PedidoListado[]> {
-  const filas = await db.getAllAsync<FilaPedido & { placa_codigo: string; placa_nombre: string }>(
-    `SELECT p.*, pl.codigo AS placa_codigo, pl.nombre AS placa_nombre
+  const filas = await db.getAllAsync<
+    FilaPedido & { placa_codigo: string; placa_nombre: string; placa_foto: string | null }
+  >(
+    `SELECT p.*, pl.codigo AS placa_codigo, pl.nombre AS placa_nombre, pl.foto AS placa_foto
      FROM pedidos p JOIN placas pl ON pl.id = p.placa_id
      ${soloActivos ? "WHERE p.estado NOT IN ('entregado', 'cancelado')" : ''}
      ORDER BY COALESCE(p.fecha_objetivo, '9999') , p.creado_en DESC`,
@@ -189,6 +212,7 @@ export async function listarPedidos(
       ...aPedido(f),
       placaCodigo: f.placa_codigo,
       placaNombre: f.placa_nombre,
+      placaFoto: f.placa_foto,
       resumen: resumenPedido(pasos, f.cantidad, entregado),
     });
   }

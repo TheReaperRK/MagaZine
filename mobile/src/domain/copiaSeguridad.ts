@@ -64,6 +64,8 @@ export const TABLAS_COPIA: DefinicionTabla[] = [
       encajado_por_alojamiento: 'entero?',
       // v4
       encajado_con_tapa: 'booleano?',
+      // v5
+      placas_por_panel: 'entero?',
     },
   },
   {
@@ -77,6 +79,8 @@ export const TABLAS_COPIA: DefinicionTabla[] = [
       componente: 'texto?',
       lote_referencia: 'entero',
       minutos_lote: 'real',
+      // v5
+      paneles_referencia: 'entero?',
     },
   },
   {
@@ -212,6 +216,16 @@ const MIGRACIONES_COPIA: Record<number, (tablas: Record<string, unknown>) => voi
       p.encajado_con_tapa = p.encajado_tipo === 'peines' ? 0 : null;
     }
   },
+  4: (tablas) => {
+    for (const [tabla, columna] of [
+      ['placas', 'placas_por_panel'],
+      ['pasos_placa', 'paneles_referencia'],
+    ]) {
+      const filas = tablas[tabla];
+      if (!Array.isArray(filas)) continue;
+      for (const f of filas) if (esObjeto(f)) f[columna] = null;
+    }
+  },
 };
 
 /** "magazine-copia-2026-10-18-1930.json" (hora local). */
@@ -336,6 +350,7 @@ export function validarCopia(json: unknown, versionEsquemaActual: number): Resul
       'encajado_lado_a',
       'encajado_lado_b',
       'encajado_por_alojamiento',
+      'placas_por_panel',
     ]) {
       if (p[col] !== null && (p[col] as number) <= 0) return mal(`"${col}" de la placa ${p.codigo} debe ser mayor que 0.`);
     }

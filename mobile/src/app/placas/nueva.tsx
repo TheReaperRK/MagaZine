@@ -9,12 +9,14 @@ import { FotoEditable } from '@/components/foto';
 import { Boton, Campo, Pantalla, Tarjeta, Titulo } from '@/components/ui';
 import { crearPlaca } from '@/db/placas';
 import { encajadoAFormulario, validarFormularioEncajado } from '@/domain/encajado';
+import { parsearEntero } from '@/domain/formato';
 
 export default function NuevaPlaca() {
   const db = useSQLiteContext();
   const [codigo, setCodigo] = useState('');
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
+  const [placasPorPanel, setPlacasPorPanel] = useState('');
   const [encajado, setEncajado] = useState(encajadoAFormulario(null));
   const [foto, setFoto] = useState<string | null>(null);
   const [fotoEncajado, setFotoEncajado] = useState<string | null>(null);
@@ -38,6 +40,12 @@ export default function NuevaPlaca() {
       Alert.alert('Faltan datos', 'El código y el nombre son obligatorios.');
       return;
     }
+    // Los tiempos se miden por panel: sin placas por panel no se pueden definir los pasos.
+    const ppp = parsearEntero(placasPorPanel);
+    if (ppp === null || ppp <= 0) {
+      Alert.alert('Falta el panel', 'Indica cuántas placas lleva un panel (número entero, p. ej. 12).');
+      return;
+    }
     const e = validarFormularioEncajado(encajado);
     if (!e.ok) {
       Alert.alert('Encajado no válido', e.error);
@@ -48,6 +56,7 @@ export default function NuevaPlaca() {
         codigo: codigo.trim(),
         nombre: nombre.trim(),
         descripcion: descripcion.trim() || null,
+        placasPorPanel: ppp,
         encajado: e.encajado,
         foto,
         fotoEncajado,
@@ -65,6 +74,13 @@ export default function NuevaPlaca() {
       <Tarjeta>
         <Campo etiqueta="Código *" valor={codigo} onCambio={setCodigo} placeholder="Ej: PL-0001" />
         <Campo etiqueta="Nombre *" valor={nombre} onCambio={setNombre} placeholder="Ej: Placa fuente 24V" />
+        <Campo
+          etiqueta="Placas por panel *"
+          valor={placasPorPanel}
+          onCambio={setPlacasPorPanel}
+          teclado="number-pad"
+          placeholder="Ej: 12"
+        />
         <Campo etiqueta="Descripción" valor={descripcion} onCambio={setDescripcion} multilinea />
       </Tarjeta>
 

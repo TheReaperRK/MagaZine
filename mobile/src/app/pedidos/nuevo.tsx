@@ -8,6 +8,7 @@ import { crearPedido } from '@/db/pedidos';
 import { listarPasosPlaca, listarPlacas } from '@/db/placas';
 import { minutosTotales } from '@/domain/calculos';
 import { describirCajas } from '@/domain/encajado';
+import { formatearPlacas } from '@/domain/paneles';
 import { formatearJornadas, formatearMinutos, parsearEntero } from '@/domain/formato';
 import { useCargar } from '@/hooks/useCargar';
 
@@ -81,6 +82,9 @@ export default function NuevoPedido() {
           <Texto secundario>
             ≈ {formatearJornadas(estimado, datos.horasJornada)} · {datos.pasos.length} pasos
           </Texto>
+          {cantidadN !== null && placaElegida?.placasPorPanel && (
+            <Texto secundario>= {formatearPlacas(cantidadN, placaElegida.placasPorPanel)}</Texto>
+          )}
           {cantidadN !== null && (
             <Texto secundario>
               📦 {placaElegida?.encajado ? describirCajas(cantidadN, placaElegida.encajado) : 'Encajado sin definir en esta placa'}

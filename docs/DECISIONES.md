@@ -55,6 +55,9 @@ Si en el futuro se necesitan tests de componentes, añadir `jest-expo`.
 Al crear un pedido se copian los pasos de la placa a `pasos_pedido`. Editar la receta no
 cambia los tiempos de pedidos en marcha. Coste: algo de duplicación de datos (despreciable).
 
+*Ampliación 2026-10-18:* al editar un paso, si hay pedidos en curso con ese paso, se pregunta si aplicar
+también el cambio a ellos (se enlazan por `pasos_pedido.paso_placa_id`). Por defecto nada cambia sin preguntar.
+
 ## ADR-006 — Avance como historial de registros
 **Fecha:** 2026-10-18 · **Estado:** aceptada
 
@@ -117,6 +120,23 @@ expo-file-system `File`/`Paths`, expo-sharing, expo-router) son iguales en 57.
 - ⚠️ La copia crece ~200 KB por foto (base64). Con cientos de fotos convendría un `.zip` (ver TAREAS).
 - ⚠️ Las fotos y la BD no se escriben en una misma transacción: al restaurar se escribe primero la BD
   (transacción) y luego las fotos.
+
+## ADR-013 — Planificación caja a caja sobre el horario real
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+**Decisión:**
+- El horario semanal se guarda como JSON en `ajustes` (clave `horario`), sin migración de esquema. Va incluido
+  en la copia de seguridad (tabla `ajustes`). Si el JSON no es válido se usa el horario por defecto.
+- La planificación supone que se termina **caja a caja**. Con trabajo secuencial es óptimo para todas las cajas a
+  la vez (el trabajo para N placas está contenido en el de N + 1), así que no hace falta un optimizador.
+- Los cálculos de fechas usan hora local y construyen las fechas con `new Date(año, mes, día, 0, minutos)`,
+  así que los cambios de hora (último domingo de octubre/marzo) se gestionan bien (hay test).
+- Calendario propio (sin librerías) para que funcione en Expo Go.
+
+**Consecuencias:**
+- ✅ Cálculo exacto e instantáneo, probado con tests.
+- ⚠️ Varios operarios = reparto ideal del trabajo; no modela máquinas compartidas ni pasos en paralelo.
+- ⚠️ Sin festivos (TAREAS).
 
 ## ADR-009 — Diseño mínimo, estilos centralizados
 **Fecha:** 2026-10-18 · **Estado:** aceptada

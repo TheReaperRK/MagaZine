@@ -30,11 +30,11 @@ sin simulador y reutilizar si algún día hay versión web o servidor.
 | Carpeta | Contenido |
 |---|---|
 | `app/` | Pantallas. Cada archivo es una ruta (Expo Router). `_layout.tsx` monta la BD y la navegación. |
-| `domain/` | `tipos.ts` (modelo), `calculos.ts` (tiempos/progreso/entregas), `encajado.ts`, `formato.ts`, `importacion.ts` (filas Excel → pasos), `copiaSeguridad.ts`, `__tests__/`. |
+| `domain/` | `tipos.ts` (modelo), `calculos.ts` (tiempos/progreso/entregas), `encajado.ts`, `horario.ts` (horario laboral sobre el calendario), `planificacion.ts` (cajas por día/hora), `formato.ts`, `importacion.ts` (filas Excel → pasos), `copiaSeguridad.ts`, `__tests__/`. |
 | `db/` | `migraciones.ts` (esquema versionado), `placas.ts`, `pedidos.ts`, `ajustes.ts`. Mapean filas `snake_case` a tipos `camelCase`. |
 | `excel/` | `leerExcel.ts`: abre el selector de archivos, lee con SheetJS y delega en `domain/importacion`. |
 | `archivos/` | `copiaSeguridad.ts`: crear/compartir/elegir el archivo de copia y deshacer restauración (ver COPIA_SEGURIDAD.md). `fotos.ts`: cámara/galería, reducir, guardar y borrar fotos. |
-| `components/` | `ui.tsx` (todos los estilos centralizados), `etiquetas.ts` (textos de enums), `foto.tsx` (foto editable y miniatura), `encajado.tsx` (formulario de encajado). |
+| `components/` | `ui.tsx` (todos los estilos centralizados), `etiquetas.ts` (textos de enums), `foto.tsx` (foto editable, de solo lectura y miniatura), `encajado.tsx` (formulario de encajado), `calendario.tsx` (calendario mensual), `editorHorario.tsx`. |
 | `hooks/` | `useCargar`: carga datos de la BD al enfocar la pantalla. |
 
 ## Rutas
@@ -47,8 +47,9 @@ sin simulador y reutilizar si algún día hay versión web o servidor.
 | `/placas/[id]` | Detalle: foto, encajado (+ foto), pasos, añadir/ordenar/eliminar, importar Excel |
 | `/pedidos` | Lista de pedidos (activos / todos) |
 | `/pedidos/nuevo?placaId=` | Crear pedido con estimación de tiempo (modal) |
-| `/pedidos/[id]` | Detalle: avance por paso, entregas, planificador |
-| `/ajustes` | Horas por jornada, versión |
+| `/pedidos/[id]` | Detalle: foto, avance por paso, entregas, planificador, fin estimado |
+| `/pedidos/planificar?id=` | Planificación por calendario: cajas por día y hora |
+| `/ajustes` | Horario de trabajo, horas por jornada, versión |
 | `/copia` | Copia de seguridad: exportar, restaurar, deshacer |
 
 ## Flujo de datos

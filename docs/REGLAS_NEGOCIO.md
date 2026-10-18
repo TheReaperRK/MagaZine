@@ -37,6 +37,30 @@ Supone que los pasos son secuenciales y que una placa está terminada cuando ha 
 
 **Jornadas** = `minutos / (horas_jornada × 60)` (configurable en Ajustes, por defecto 8 h).
 
+## Paneles
+
+Implementado en `mobile/src/domain/paneles.ts` (tests en `paneles.test.ts`).
+
+En el taller las placas vienen en **paneles** de N placas y los tiempos se miden por paneles:
+**"50 paneles (12 placas x panel) = 60 min"**.
+
+- **Placas por panel es obligatorio** al crear una placa (se puede cambiar en su ficha, pero no quitar).
+- **Los tiempos se piden y se muestran siempre por panel** (no por placa): "Nº paneles = minutos".
+  Por dentro todo se guarda y calcula en placas:
+  `lote en placas = paneles × placas por panel` → 50 × 12 = **600 placas = 60 min** → **1,2 min por panel**.
+  El nº de paneles se guarda también (`paneles_referencia`) para mostrarlo y editarlo tal como se escribió.
+- La ficha de la placa muestra el **tiempo por panel** (suma de pasos); cada paso, su tiempo por panel.
+- Pasos antiguos guardados en placas: se marcan "Definido en placas" y al editarlos se pasan a paneles
+  (si el lote son paneles completos se convierte directo; si no, 1 panel con el mismo ritmo:
+  10 placas = 54 min con panel de 12 → 1 panel = 64,8 min).
+- **Cambiar las placas por panel** recalcula los pasos definidos en paneles manteniendo sus **minutos por panel**
+  (50 paneles = 60 min sigue siendo 50 paneles = 60 min, ahora con más o menos placas). Los pasos en placas no cambian.
+  Solo afecta a la receta; los pedidos ya creados conservan su copia.
+- **Avance:** se registra en "Paneles hechos" por defecto (se multiplica por las placas por panel); también se
+  puede en "Placas hechas" para un último panel incompleto.
+- Se muestran equivalencias en paneles en el pedido, en el avance de cada paso, al crear el pedido y en
+  "Siguiente caja" del calendario.
+
 ## Registro de avance
 
 - Se registra por paso: "he hecho N placas de este paso".
@@ -123,7 +147,58 @@ Se muestra en:
   separadores quedan "sin definir" hasta indicar las placas por lado y la tapa.
 - Se puede añadir una **foto del encajado** además de la foto de la placa.
 
+## Planificación por calendario
+
+Implementado en `mobile/src/domain/horario.ts` y `planificacion.ts` (tests en `horario.test.ts` y
+`planificacion.test.ts`). Pantalla: detalle del pedido → **🗓 Planificar por calendario**.
+
+### Horario (Ajustes → Horario de trabajo)
+
+| Día | Entrada | Salida | Descanso | Trabajo efectivo |
+|---|---|---|---|---|
+| Lunes a jueves | 7:00 | 15:00 | 20 min a las 10:00 | 7 h 40 min |
+| Viernes | 7:00 | 14:00 | 20 min a las 10:00 | 6 h 40 min |
+| Sábado y domingo | — | — | — | — |
+
+La hora del descanso (10:00) y que el viernes también tenga descanso son **supuestos** (ver P28 y P29 en VARIABLES.md).
+Todo es editable por día.
+
+### Qué calcula
+Desde **la hora actual** (lo que queda de la jornada de hoy + los días siguientes), para el día elegido:
+- placas terminadas y **cajas completas** al empezar y al acabar la jornada;
+- **hora a hora** (cada hora en punto de la jornada y la hora de salida);
+- a qué hora se **cierra cada caja** ese día (y la última caja incompleta, si el pedido termina ese día);
+- qué hay que hacer en cada paso para cerrar la **siguiente caja**;
+- **fin estimado** del pedido (también en el detalle del pedido, con 1 operario).
+
+### Día de fin en el calendario
+- El día en que se termina el pedido (última caja) se marca con 🏁 y la hora, y encima del calendario
+  aparece "Pedido completo: <día> a las <hora>".
+- Los días posteriores salen tachados y **no se pueden elegir**, y no se puede avanzar a meses posteriores.
+  Si el pedido ya está fabricado, solo se puede elegir hoy.
+- Si el fin se adelanta (p. ej. al poner más operarios) y el día elegido queda después, se pasa al día del fin.
+
+### Estrategia óptima: caja a caja
+Trabajo para tener N placas terminadas: `W(N) = Σ pasos max(0, N − hechas_paso) × min/placa_paso`.
+- Cuenta lo ya hecho en cada paso y lo ya entregado (las cajas se cuentan sobre las placas terminadas no entregadas).
+- El trabajo de N está contenido en el de N + 1, así que terminando **caja a caja** (todos los pasos de las placas de una
+  caja antes de empezar la siguiente) cada caja sale lo antes posible. **No se trabajan placas que no hagan falta**:
+  de un pedido de 5000 solo se tocan las de las cajas que se van a cerrar.
+- Placas terminadas con M minutos = el mayor N con `W(N) ≤ M` (búsqueda binaria).
+- **Operarios:** el trabajo se reparte entre N personas (M = minutos de horario × N). Es una aproximación: supone que
+  pueden trabajar a la vez sin estorbarse.
+
+Ejemplo (receta 8,9 min/placa, 40 placas/caja, lunes desde las 7:00): 40 × 8,9 = 356 min →
+7:00–10:00 (180) + desde 10:20, 176 min → **1.ª caja a las 13:16**; al acabar el lunes, 51 placas = 1 caja.
+
+### No tiene en cuenta
+Festivos, vacaciones, averías, tiempos de preparación ni otros pedidos que compartan a los operarios (ver TAREAS).
+
 ## Receta vs. pedido
 
 Al crear un pedido se **copian** los pasos de la placa. Cambiar la receta después no
-afecta a pedidos existentes.
+afecta a pedidos existentes, **salvo** que al editar un paso se elija **"Placa y pedidos"**:
+- se aplica a los pedidos **en curso** (no entregados ni cancelados) que tienen ese paso;
+- cambian nombre, tipo, componente y tiempo; **lo ya registrado como hecho no cambia**, solo se recalculan
+  los tiempos restantes, la planificación y el fin estimado;
+- los pedidos entregados o cancelados conservan siempre los tiempos con los que se hicieron.

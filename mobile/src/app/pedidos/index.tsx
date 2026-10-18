@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { ETIQUETA_ESTADO } from '@/components/etiquetas';
+import { MiniaturaFoto } from '@/components/foto';
 import { BarraProgreso, Boton, Fila, Pantalla, Selector, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
 import { listarPedidos } from '@/db/pedidos';
 import { formatearMinutos, formatearPorcentaje } from '@/domain/formato';
@@ -26,14 +28,19 @@ export default function ListaPedidos() {
       {pedidos?.length === 0 && <Vacio texto="No hay pedidos." />}
       {pedidos?.map((p) => (
         <Tarjeta key={p.id} onPress={() => router.push({ pathname: '/pedidos/[id]', params: { id: p.id } })}>
-          <Titulo>
-            {p.referencia} · {p.cantidad} × {p.placaCodigo}
-          </Titulo>
-          <Texto secundario>
-            {ETIQUETA_ESTADO[p.estado]}
-            {p.cliente ? ` · ${p.cliente}` : ''}
-            {p.fechaObjetivo ? ` · Entrega ${p.fechaObjetivo}` : ''}
-          </Texto>
+          <Fila>
+            <MiniaturaFoto nombre={p.placaFoto} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Titulo>
+                {p.referencia} · {p.cantidad} × {p.placaCodigo}
+              </Titulo>
+              <Texto secundario>
+                {ETIQUETA_ESTADO[p.estado]}
+                {p.cliente ? ` · ${p.cliente}` : ''}
+                {p.fechaObjetivo ? ` · Entrega ${p.fechaObjetivo}` : ''}
+              </Texto>
+            </View>
+          </Fila>
           <BarraProgreso fraccion={p.resumen.progreso} />
           <Fila>
             <Texto>{formatearPorcentaje(p.resumen.progreso)}</Texto>

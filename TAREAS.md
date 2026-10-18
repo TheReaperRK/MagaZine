@@ -30,6 +30,15 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 - [x] Tapa de la caja (en separadores resta un piso útil)
 - [x] Fotos incluidas en la copia de seguridad (y compatibilidad con copias anteriores)
 
+## Hecho (v0.4.0)
+
+- [x] Planificación por calendario: cajas completas por día y hora, caja a caja, desde la hora actual
+- [x] Horario de trabajo editable (L–J 7–15, V 7–14, descanso 20 min)
+- [x] Fin estimado del pedido según horario
+- [x] Foto de la placa en pedidos
+- [x] Editar los pasos (tiempos) de una placa, y opcionalmente de sus pedidos en curso
+- [x] Paneles: placas por panel, tiempos por paneles, avance en paneles, Excel con paneles
+
 ## Siguiente: depende del usuario
 
 - [ ] 🔴 **Recibir el formato real de los Excel** y adaptar `mobile/src/domain/importacion.ts` + tests
@@ -44,7 +53,7 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 - [ ] 🟠 Copia automática (p. ej. a iCloud Drive) sin tener que acordarse — requiere development build
 - [ ] 🟢 Cifrar la copia con contraseña (opcional)
 - [ ] 🟠 Editar placa (código, nombre, descripción) — la función `actualizarPlaca` ya existe, falta pantalla
-- [ ] 🟠 Editar un paso existente (ahora solo añadir/eliminar)
+- [x] Editar un paso existente (tiempos, nombre, tipo, componente), con opción de aplicarlo a pedidos en curso (v0.4.0)
 - [ ] 🟠 Editar datos de un pedido (cliente, fecha, notas, cantidad)
 - [ ] 🟠 Añadir nota al registrar avance o entrega (la BD ya lo soporta)
 - [ ] 🟠 Duplicar una placa (para variantes con receta parecida)
@@ -60,6 +69,11 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 - [ ] 🟢 Copia de seguridad en `.zip` si hay muchas fotos (hoy van en base64 dentro del JSON)
 - [ ] 🟢 Textos de permisos de cámara/fotos: en Expo Go salen los de Expo; los de `app.json` se verán en el build propio
 
+## Paneles
+
+- [ ] 🟠 Responder P33–P36 (VARIABLES.md): ¿pedidos y entregas en paneles?
+- [ ] 🟢 Crear el pedido indicando paneles en vez de placas
+
 ## Fase 2 — Excel
 
 - [ ] 🔴 Parser con el formato definitivo
@@ -71,8 +85,11 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 
 ## Fase 3 — Planificación
 
-- [ ] 🟠 Fecha estimada de fin según horas de jornada, días laborables y nº de operarios
-- [ ] 🟠 Aviso si un pedido no llega a su fecha objetivo
+- [x] Fecha estimada de fin según horario, días laborables y nº de operarios (v0.4.0)
+- [ ] 🟠 Confirmar hora del descanso y descanso del viernes (P28, P29)
+- [ ] 🟠 Festivos y vacaciones en el calendario (P30)
+- [ ] 🟠 Planificar varios pedidos a la vez compartiendo operarios (P31)
+- [ ] 🟠 Aviso si un pedido no llega a su fecha objetivo (ya se calcula el fin estimado)
 - [ ] 🟠 Carga de trabajo total por tipo de operación (cuántas horas de soldadura TIG pendientes, etc.)
 - [ ] 🟢 Registrar tiempo real empleado vs. estimado (para recalibrar los tiempos de la receta)
 - [ ] 🟢 Prioridad entre pedidos

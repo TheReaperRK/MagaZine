@@ -31,7 +31,7 @@ El formato es JSON, igual en iOS y Android.
 {
   "app": "magazine",
   "formato": 2,
-  "versionEsquema": 4,
+  "versionEsquema": 5,
   "versionApp": "0.3.0",
   "creadoEn": "2026-10-18T17:30:00.000Z",
   "tablas": {
@@ -72,7 +72,7 @@ El formato es JSON, igual en iOS y Android.
 |---|---|---|
 | misma `versionEsquema` | | ✅ se restaura |
 | `versionEsquema` mayor | más antigua | ❌ "actualiza la app" |
-| `versionEsquema` menor | más nueva | ✅ se convierte con `MIGRACIONES_COPIA` (v1 → v2: placas sin fotos ni encajado; v2 → v3: peines a 1 por alojamiento; v3 → v4: peines "sin tapa") |
+| `versionEsquema` menor | más nueva | ✅ se convierte con `MIGRACIONES_COPIA` (v1 → v2: placas sin fotos ni encajado; v2 → v3: peines a 1 por alojamiento; v3 → v4: peines "sin tapa"; v4 → v5: sin paneles) |
 | `formato` 1 (sin `archivos`) | | ✅ se restaura sin fotos |
 
 ## Al cambiar el esquema de la BD (checklist)

@@ -19,9 +19,9 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 
 | # | Pregunta | Supuesto actual |
 |---|---|---|
-| P8 | Horas por jornada | 8 h (configurable en Ajustes) |
-| P9 | ¿Cuántos operarios / puestos de soldadura trabajan a la vez? | 1 (el tiempo es "tiempo de una persona") |
-| P10 | Días laborables (L–V), festivos, turnos | No se usan aún |
+| P8 | Horas por jornada | ✅ Horario real: L–J 7–15, V 7–14, 20 min de descanso (Ajustes). Las 8 h quedan solo para estimaciones rápidas |
+| P9 | ¿Cuántos operarios / puestos de soldadura trabajan a la vez? | 1 por defecto; en el calendario se puede indicar otro número |
+| P10 | Días laborables (L–V), festivos, turnos | L–V según horario; festivos no (P30) |
 | P11 | ¿Varios pedidos se reparten la misma capacidad? ¿Prioridades? | No se modela |
 
 ## Encajado
@@ -34,6 +34,26 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 | P23 | ¿Hay más tipos de encajado aparte de separadores y peines? | Solo esos dos | Nuevo valor en `TIPOS_ENCAJADO` + migración |
 | P24 | ¿Hace falta registrar medidas o referencia de la caja? | No | Nuevas columnas |
 | P25 | ¿Más de una foto por placa (cara/cruz, detalle de soldadura)? | 1 de placa + 1 de encajado | Tabla `fotos` en vez de columnas |
+
+## Planificación por calendario
+
+| # | Pregunta | Supuesto actual | Impacto |
+|---|---|---|---|
+| P28 | ¿A qué hora es el descanso de 20 min? | 10:00 (editable en Ajustes) | Hora exacta de cada caja |
+| P29 | ¿El viernes también hay 20 min de descanso? | Sí ("20 minutos diarios") | Viernes: 6 h 40 min efectivos |
+| P30 | ¿Festivos, vacaciones, puentes? | No se tienen en cuenta | Fechas demasiado optimistas esas semanas |
+| P31 | ¿Varios pedidos a la vez comparten operarios? ¿Prioridades? | Cada pedido se planifica como si fuera el único | Fechas optimistas si hay varios pedidos en marcha |
+| P32 | ¿Hay pasos que no puede hacer cualquiera / máquinas limitadas (p. ej. 1 equipo TIG)? | Operarios intercambiables | Con varios operarios el cálculo es aproximado |
+
+## Paneles
+
+| # | Pregunta | Supuesto actual | Impacto |
+|---|---|---|---|
+| P33 | ¿Los pedidos se piden en paneles o en placas? | En placas (se muestra la equivalencia en paneles) | Campo de cantidad del pedido |
+| P34 | ¿Las entregas y las cajas se cuentan en paneles? | En placas | Entregas / encajado |
+| P35 | Si cambian las placas por panel de una placa, ¿hay que actualizar también los pedidos en curso? | No, solo la receta | Tiempos de pedidos abiertos |
+| P36 | ¿Una misma placa puede venir en paneles de distinto tamaño? | No, un tamaño por placa | Habría que guardar el tamaño por pedido |
+| P37 | ¿Hay alguna placa que NO vaya en paneles? | ✅ 2026-10-18: todo va por paneles; los tiempos se piden por panel | Placas por panel obligatorio |
 
 ## Pedidos y entregas
 
@@ -66,5 +86,6 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 | Nombre del archivo de BD | `src/app/_layout.tsx` → `NOMBRE_BD` | `magazine.db` |
 | Tamaño de las fotos | `src/archivos/fotos.ts` → `ANCHO_MAXIMO`, `CALIDAD_JPEG` | 1280 px, 0.7 |
 | Tipos de encajado | `src/domain/tipos.ts` → `TIPOS_ENCAJADO` | separadores, peines |
+| Horario por defecto | `src/domain/horario.ts` → `HORARIO_POR_DEFECTO` (el guardado está en `ajustes.horario`) | L–J 7–15, V 7–14, 20 min a las 10:00 |
 | Días para el aviso de copia | `src/domain/copiaSeguridad.ts` → `DIAS_AVISO_COPIA` | 7 |
 | Colores | `src/components/ui.tsx` → `colores` | — |

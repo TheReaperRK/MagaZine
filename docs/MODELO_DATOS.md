@@ -1,7 +1,7 @@
 # Modelo de datos
 
 Base de datos SQLite local `magazine.db` (expo-sqlite). Esquema definido en
-`mobile/src/db/migraciones.ts`. Versión actual del esquema: **4**
+`mobile/src/db/migraciones.ts`. Versión actual del esquema: **5**
 (guardada en `PRAGMA user_version`).
 
 ## Diagrama
@@ -32,6 +32,7 @@ ajustes (clave/valor)
 | nombre | TEXT NOT NULL | |
 | descripcion | TEXT | opcional |
 | creado_en | TEXT | `datetime('now')`, UTC |
+| placas_por_panel | INTEGER > 0 | *(v5)* placas que lleva un panel (12). Obligatorio en la app para placas nuevas; NULL solo en placas anteriores a v5 hasta que se indique |
 | foto | TEXT | *(v2)* nombre del archivo en `<documentos>/fotos/`, o NULL |
 | foto_encajado | TEXT | *(v2)* ídem, foto de cómo va en la caja |
 | encajado_tipo | TEXT | *(v2)* `separadores` · `peines` · NULL (sin definir) |
@@ -55,8 +56,9 @@ en iOS la ruta de la app cambia en cada actualización. Las fotos se reducen a 1
 | nombre | TEXT | "Puntear electrolítico" |
 | tipo | TEXT | `punteado` · `soldadura` · `corte` · `montaje` · `inspeccion` · `otro` |
 | componente | TEXT | "electrolítico" (opcional) |
-| lote_referencia | INTEGER > 0 | nº de placas del tiempo de referencia (10) |
+| lote_referencia | INTEGER > 0 | nº de **placas** del tiempo de referencia (10; o 600 si es "50 paneles" de 12) |
 | minutos_lote | REAL ≥ 0 | minutos para ese lote (54) |
+| paneles_referencia | INTEGER > 0 | *(v5)* si el tiempo se escribió en paneles, nº de paneles (50); si no, NULL. `lote_referencia = paneles_referencia × placas_por_panel` |
 
 Se guarda el tiempo **tal como viene en el Excel** (10 placas = 54 min) en vez de solo el
 tiempo unitario, para no perder precisión ni el dato original.

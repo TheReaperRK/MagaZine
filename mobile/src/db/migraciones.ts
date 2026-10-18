@@ -105,6 +105,12 @@ export const MIGRACIONES: string[] = [
   -- se quedan sin contestar (ya estaban incompletas: les faltan las placas por lado).
   UPDATE placas SET encajado_con_tapa = 0 WHERE encajado_tipo = 'peines';
   `,
+
+  // v5 — paneles: placas por panel y pasos definidos en paneles ("50 paneles = 60 min")
+  `
+  ALTER TABLE placas ADD COLUMN placas_por_panel INTEGER CHECK (placas_por_panel > 0);
+  ALTER TABLE pasos_placa ADD COLUMN paneles_referencia INTEGER CHECK (paneles_referencia > 0);
+  `,
 ];
 
 export const VERSION_ESQUEMA = MIGRACIONES.length;
