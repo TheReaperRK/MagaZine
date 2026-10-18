@@ -1,0 +1,49 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+
+import { ETIQUETA_ESTADO } from '@/components/etiquetas';
+import { BarraProgreso, Boton, Fila, Pantalla, Selector, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
+import { listarPedidos } from '@/db/pedidos';
+import { formatearMinutos, formatearPorcentaje } from '@/domain/formato';
+import { useCargar } from '@/hooks/useCargar';
+
+export default function ListaPedidos() {
+  const [soloActivos, setSoloActivos] = useState(true);
+  const { datos: pedidos, error } = useCargar((db) => listarPedidos(db, { soloActivos }), [soloActivos]);
+
+  return (
+    <Pantalla>
+      <Boton titulo="+ Nuevo pedido" onPress={() => router.push('/pedidos/nuevo')} />
+      <Selector
+        opciones={[
+          { valor: 1, etiqueta: 'Activos' },
+          { valor: 0, etiqueta: 'Todos' },
+        ]}
+        valor={soloActivos ? 1 : 0}
+        onCambio={(v) => setSoloActivos(v === 1)}
+      />
+      {error && <Texto>{error}</Texto>}
+      {pedidos?.length === 0 && <Vacio texto="No hay pedidos." />}
+      {pedidos?.map((p) => (
+        <Tarjeta key={p.id} onPress={() => router.push({ pathname: '/pedidos/[id]', params: { id: p.id } })}>
+          <Titulo>
+            {p.referencia} · {p.cantidad} × {p.placaCodigo}
+          </Titulo>
+          <Texto secundario>
+            {ETIQUETA_ESTADO[p.estado]}
+            {p.cliente ? ` · ${p.cliente}` : ''}
+            {p.fechaObjetivo ? ` · Entrega ${p.fechaObjetivo}` : ''}
+          </Texto>
+          <BarraProgreso fraccion={p.resumen.progreso} />
+          <Fila>
+            <Texto>{formatearPorcentaje(p.resumen.progreso)}</Texto>
+            <Texto secundario>Quedan {formatearMinutos(p.resumen.minutosRestantes)}</Texto>
+            <Texto secundario>
+              Entregadas {p.resumen.unidadesEntregadas}/{p.cantidad}
+            </Texto>
+          </Fila>
+        </Tarjeta>
+      ))}
+    </Pantalla>
+  );
+}

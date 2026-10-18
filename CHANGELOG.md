@@ -1,0 +1,27 @@
+# Changelog
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+Versionado semántico: `MAYOR.MENOR.PARCHE`. La versión de la app está en `mobile/app.json`.
+
+## [0.2.0] — 2026-10-18
+
+### Añadido
+- Copia de seguridad en JSON: exportar con el menú de compartir (Archivos/iCloud, AirDrop, correo).
+- Restaurar desde archivo con validación completa (tipos, valores, ids, referencias) y transacción única.
+- Deshacer la última restauración (copia automática previa).
+- Aviso en Inicio si no hay copia en los últimos 7 días.
+- Tests de la copia y test que compara la copia con el esquema SQLite real.
+- Dependencia `expo-sharing`.
+
+## [0.1.0] — 2026-10-18
+
+### Añadido
+- Proyecto base Expo SDK 58 con TypeScript y Expo Router.
+- Base de datos SQLite local, esquema v1 (placas, pasos, pedidos, progreso, entregas, ajustes).
+- Pantallas: inicio, placas (lista / nueva / detalle), pedidos (lista / nuevo / detalle), ajustes.
+- Cálculo de tiempo total, restante, progreso y jornadas.
+- Registro de avance parcial, finalizar paso y deshacer.
+- Entregas parciales y planificador de entrega.
+- Importación de pasos desde Excel (formato provisional).
+- Tests unitarios de la lógica de dominio.
+- Documentación del proyecto (`docs/`, `TAREAS.md`).

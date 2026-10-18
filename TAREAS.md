@@ -1,0 +1,83 @@
+# TAREAS
+
+Backlog del proyecto. Marca `[x]` al terminar y anota la versión en CHANGELOG.md.
+Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
+
+## Hecho (v0.1.0)
+
+- [x] Proyecto Expo + TypeScript + Expo Router (iOS prioritario, Android compatible)
+- [x] Base de datos SQLite local con migraciones versionadas
+- [x] CRUD de placas y pasos (receta), reordenar pasos
+- [x] Pedidos con copia de la receta (snapshot)
+- [x] Registro de avance parcial / finalizar paso / deshacer registros
+- [x] Entregas parciales y planificador de entrega
+- [x] Estado automático del pedido
+- [x] Importación Excel con formato provisional (tabla con cabeceras o texto "N placas = M min")
+- [x] Ajuste de horas por jornada
+- [x] Tests unitarios de cálculos e importación
+- [x] Documentación inicial
+
+## Hecho (v0.2.0)
+
+- [x] Copia de seguridad: exportar JSON (menú compartir), restaurar con validación completa,
+      deshacer restauración, aviso semanal en Inicio — ver [docs/COPIA_SEGURIDAD.md](docs/COPIA_SEGURIDAD.md)
+
+## Siguiente: depende del usuario
+
+- [ ] 🔴 **Recibir el formato real de los Excel** y adaptar `mobile/src/domain/importacion.ts` + tests
+      (ver preguntas en [docs/IMPORTACION_EXCEL.md](docs/IMPORTACION_EXCEL.md))
+- [ ] 🔴 Responder las preguntas abiertas de [docs/VARIABLES.md](docs/VARIABLES.md)
+- [ ] 🔴 Definir el bundle identifier definitivo (ahora `com.magazine.produccion`) y nombre de la app
+
+## Fase 1 — Robustez del MVP
+
+- [ ] 🔴 Probar en iPhone real con Expo Go (flujo completo: placa → pedido → avance → entrega
+      → exportar copia → borrar app → reinstalar → restaurar)
+- [ ] 🟠 Copia automática (p. ej. a iCloud Drive) sin tener que acordarse — requiere development build
+- [ ] 🟢 Cifrar la copia con contraseña (opcional)
+- [ ] 🟠 Editar placa (código, nombre, descripción) — la función `actualizarPlaca` ya existe, falta pantalla
+- [ ] 🟠 Editar un paso existente (ahora solo añadir/eliminar)
+- [ ] 🟠 Editar datos de un pedido (cliente, fecha, notas, cantidad)
+- [ ] 🟠 Añadir nota al registrar avance o entrega (la BD ya lo soporta)
+- [ ] 🟠 Duplicar una placa (para variantes con receta parecida)
+- [ ] 🟠 Configurar ESLint (`npx expo lint`) y añadirlo a la comprobación previa
+- [ ] 🟢 Selector de fecha nativo en lugar de texto AAAA-MM-DD
+- [ ] 🟢 Fechas mostradas en hora local (SQLite guarda UTC con `datetime('now')`)
+
+## Fase 2 — Excel
+
+- [ ] 🔴 Parser con el formato definitivo
+- [ ] 🟠 Pantalla de previsualización de la importación (ahora es un Alert)
+- [ ] 🟠 Importar varias placas desde un mismo libro (una por hoja o por bloque)
+- [ ] 🟠 Decidir: ¿importar reemplaza la receta o añade pasos? (hoy añade al final)
+- [ ] 🟢 Importar avance desde Excel (origen `excel` ya previsto en `registros_progreso`)
+- [ ] 🟢 Exportar pedido/progreso a Excel o PDF para compartir
+
+## Fase 3 — Planificación
+
+- [ ] 🟠 Fecha estimada de fin según horas de jornada, días laborables y nº de operarios
+- [ ] 🟠 Aviso si un pedido no llega a su fecha objetivo
+- [ ] 🟠 Carga de trabajo total por tipo de operación (cuántas horas de soldadura TIG pendientes, etc.)
+- [ ] 🟢 Registrar tiempo real empleado vs. estimado (para recalibrar los tiempos de la receta)
+- [ ] 🟢 Prioridad entre pedidos
+
+## Fase 4 — Diseño y UX
+
+- [ ] 🟢 Rediseño visual (todo el estilo está en `mobile/src/components/ui.tsx`)
+- [ ] 🟢 Modo oscuro
+- [ ] 🟢 Icono y splash definitivos
+- [ ] 🟢 Búsqueda/filtro de placas y pedidos
+
+## Fase 5 — Publicación
+
+- [ ] 🟠 Cuenta Apple Developer (99 €/año) y configurar EAS (`eas.json`)
+- [ ] 🟠 Build de desarrollo / TestFlight para iOS
+- [ ] 🟢 Build Android (APK interno) — ver [docs/IOS_ANDROID.md](docs/IOS_ANDROID.md)
+
+## Deuda técnica / a vigilar
+
+- [ ] `listarPedidos` hace 2 consultas por pedido. Bien para cientos; si crece, agregar en una sola consulta SQL.
+- [ ] `npm install` necesita `legacy-peer-deps` (archivo `mobile/.npmrc`) por un conflicto react / react-dom
+      de dependencias web opcionales de expo-router. Revisar al actualizar SDK.
+- [ ] SheetJS se instala desde su CDN (no desde npm, donde la versión está desactualizada).
+- [ ] Si algún día hay varios dispositivos compartiendo datos → hace falta sincronización (ver DECISIONES ADR-003).

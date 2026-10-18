@@ -1,0 +1,81 @@
+# MagaZine — Control de producción de placas (soldadura TIG)
+
+App móvil para planificar y seguir la fabricación de placas por pasos de proceso
+(puntear, soldar, cortar…), calcular el tiempo total de un pedido, ir marcando el
+avance (total o parcial) y gestionar entregas parciales.
+
+- **Plataforma prioritaria:** iOS (iPhone / iPad).
+- **Plataforma secundaria:** Android (mismo código; ver [docs/IOS_ANDROID.md](docs/IOS_ANDROID.md)).
+- **Datos:** 100 % locales en el dispositivo (SQLite). Sin servidor ni cuentas.
+- **Estado:** v0.2.0, base funcional (MVP) con copia de seguridad. Ver [TAREAS.md](TAREAS.md).
+
+## Qué hace hoy
+
+| Función | Estado |
+|---|---|
+| Crear placas (modelo de producto) con su receta de pasos | ✅ |
+| Paso = "N placas = M minutos" (p. ej. *Puntear electrolítico; 10 placas = 54 min*) | ✅ |
+| Reordenar / eliminar pasos | ✅ |
+| Importar pasos desde Excel (formato provisional) | ✅ provisional |
+| Crear pedido (p. ej. 500 placas) y ver el tiempo total estimado | ✅ |
+| Registrar avance parcial de un paso o finalizarlo | ✅ |
+| Tiempo restante, % de avance, conversión a jornadas | ✅ |
+| Registrar entregas parciales (solo placas terminadas) | ✅ |
+| Planificar: "¿cuánto tardo en poder entregar N placas?" | ✅ |
+| Deshacer registros de avance y entregas | ✅ |
+| Estado automático del pedido (abierto → en curso → fabricado → entregado) | ✅ |
+| Copia de seguridad: exportar / restaurar / deshacer, aviso semanal | ✅ |
+
+## Estructura del repositorio
+
+```
+MagaZine/
+├── README.md              ← este archivo
+├── TAREAS.md              ← backlog y próximos pasos
+├── CHANGELOG.md           ← historial de versiones
+├── docs/
+│   ├── ARQUITECTURA.md    ← capas, carpetas, flujo de datos
+│   ├── MODELO_DATOS.md    ← tablas SQLite y relaciones
+│   ├── REGLAS_NEGOCIO.md  ← fórmulas de tiempo, progreso, entregas
+│   ├── IMPORTACION_EXCEL.md ← formato provisional y lo que falta definir
+│   ├── COPIA_SEGURIDAD.md ← exportar/restaurar datos, formato del archivo
+│   ├── IOS_ANDROID.md     ← cómo compilar/probar en cada plataforma
+│   ├── DECISIONES.md      ← registro de decisiones técnicas (ADR)
+│   ├── VARIABLES.md       ← preguntas abiertas y variables a tener en cuenta
+│   └── GLOSARIO.md        ← términos del taller y del código
+└── mobile/                ← la app (Expo + React Native + TypeScript)
+    ├── src/app/           ← pantallas (Expo Router)
+    ├── src/domain/        ← lógica pura + tests
+    ├── src/db/            ← SQLite: migraciones y acceso a datos
+    ├── src/excel/         ← lectura de archivos Excel
+    ├── src/archivos/      ← copia de seguridad (archivos, compartir)
+    ├── src/components/    ← componentes de interfaz
+    └── src/hooks/
+```
+
+## Puesta en marcha rápida
+
+Requisitos: Node.js 20+ (probado con 24) y, para probar en iPhone, la app **Expo Go**.
+
+```bash
+cd mobile
+npm install
+npm start          # muestra un QR: escanéalo con la cámara del iPhone (Expo Go)
+```
+
+Comandos útiles (desde `mobile/`):
+
+```bash
+npm test           # tests de la lógica de negocio (node:test)
+npm run typecheck  # comprobación de tipos TypeScript
+npx expo-doctor    # diagnóstico de dependencias Expo
+npx expo install <paquete>   # SIEMPRE usar esto para añadir dependencias
+```
+
+Detalles de compilación para App Store / Android en [docs/IOS_ANDROID.md](docs/IOS_ANDROID.md).
+
+## Stack
+
+Expo SDK 58 · React Native 0.88 · React 19.3 · TypeScript 6 · Expo Router · expo-sqlite ·
+expo-document-picker · expo-file-system · expo-sharing · SheetJS (xlsx 0.20.3).
+Motivos en [docs/DECISIONES.md](docs/DECISIONES.md).

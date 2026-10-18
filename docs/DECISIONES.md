@@ -1,0 +1,94 @@
+# Registro de decisiones (ADR)
+
+Cada decisión técnica importante: contexto, decisión y consecuencias.
+Para cambiar una, añadir una nueva entrada que la sustituya (no borrar).
+
+---
+
+## ADR-001 — Expo + React Native + TypeScript
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+**Contexto:** iOS es prioritario, pero Android llegará después. El desarrollo se hace desde Windows.
+
+**Opciones:** Swift/SwiftUI nativo (solo iOS, requiere Mac, Android desde cero) ·
+Flutter (multiplataforma, Dart) · React Native con Expo (multiplataforma, TypeScript).
+
+**Decisión:** Expo (SDK 58) + React Native + TypeScript.
+
+**Consecuencias:**
+- ✅ Un solo código para iOS y Android.
+- ✅ Se puede desarrollar y probar en iPhone desde Windows con Expo Go, y compilar para App Store en la nube (EAS) sin Mac.
+- ✅ TypeScript: tipos estrictos y lógica testeable con Node.
+- ⚠️ Expo publica cambios incompatibles en cada SDK: actualizar con `npx expo install --fix` y leer la guía de migración.
+
+## ADR-002 — Expo Router para la navegación
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+Navegación basada en archivos (`src/app/`), recomendada por Expo, con rutas tipadas.
+Stack nativo de iOS (gestos de volver, modales nativos).
+
+## ADR-003 — Datos solo locales con SQLite (expo-sqlite)
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+**Contexto:** Se pidió una base de datos local en el propio móvil.
+
+**Decisión:** SQLite vía `expo-sqlite`, con SQL escrito a mano y migraciones con `PRAGMA user_version`.
+Sin ORM para mantener pocas dependencias y control total del esquema.
+
+**Consecuencias:**
+- ✅ Funciona sin conexión, rápido, sin costes de servidor.
+- ✅ Relacional: claves foráneas y `CHECK` protegen la integridad.
+- ⚠️ Los datos están solo en un dispositivo: si se borra la app se pierden → **copia de seguridad es prioridad alta** (TAREAS).
+- ⚠️ Si en el futuro varias personas/dispositivos deben compartir datos, hará falta sincronización
+  (p. ej. backend propio, Supabase, o sync de SQLite). El dominio está separado para facilitarlo.
+
+## ADR-004 — Lógica de negocio en TypeScript puro (`src/domain`)
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+Las fórmulas no dependen de React Native ni de SQLite. Se testean con el runner
+nativo de Node (`node --test`, que ejecuta TypeScript directamente) sin instalar Jest.
+Si en el futuro se necesitan tests de componentes, añadir `jest-expo`.
+
+## ADR-005 — Pedido con copia de la receta (snapshot)
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+Al crear un pedido se copian los pasos de la placa a `pasos_pedido`. Editar la receta no
+cambia los tiempos de pedidos en marcha. Coste: algo de duplicación de datos (despreciable).
+
+## ADR-006 — Avance como historial de registros
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+El avance de cada paso es la suma de registros (`registros_progreso`), no un contador.
+Permite deshacer, ver quién/cuándo (futuro), importar avances y medir ritmos reales.
+
+## ADR-007 — Tiempos guardados como "N placas = M minutos"
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+Se guarda el dato original del Excel (`lote_referencia`, `minutos_lote`) y el tiempo unitario
+se calcula. Evita errores de redondeo (54/10 = 5,4 está bien, pero 50/3 no).
+
+## ADR-008 — SheetJS para leer Excel
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+`xlsx` 0.20.3 instalado desde `cdn.sheetjs.com` (la versión del registro npm está abandonada
+y tiene vulnerabilidades conocidas). JavaScript puro → funciona en Expo Go sin código nativo.
+
+## ADR-010 — Copia de seguridad en JSON compartida con el menú del sistema
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+**Opciones:** copiar el archivo `.db` de SQLite · exportar JSON · sincronizar con la nube.
+
+**Decisión:** JSON con todas las tablas, compartido con `expo-sharing` y restaurado con `expo-document-picker`.
+
+**Consecuencias:**
+- ✅ Se puede validar entero antes de restaurar (un `.db` dañado o de otra versión es difícil de comprobar).
+- ✅ Legible, independiente de la plataforma (iOS ↔ Android) y de la versión de SQLite.
+- ✅ Funciona en Expo Go, sin servidor ni cuentas.
+- ⚠️ Manual: depende de que el usuario la haga (de ahí el aviso semanal).
+- ⚠️ Cada cambio de esquema obliga a actualizar `TABLAS_COPIA` y convertir copias antiguas (lo vigila un test).
+
+## ADR-009 — Diseño mínimo, estilos centralizados
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+El diseño no es prioritario. Todos los estilos están en `src/components/ui.tsx` para poder
+rediseñar sin tocar la lógica de las pantallas.

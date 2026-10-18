@@ -1,0 +1,52 @@
+import { router } from 'expo-router';
+
+import { Boton, Dato, Fila, Pantalla, Tarjeta, Texto, Titulo } from '@/components/ui';
+import { obtenerHorasJornada, obtenerUltimaCopia } from '@/db/ajustes';
+import { hayDatos } from '@/db/copiaSeguridad';
+import { listarPedidos } from '@/db/pedidos';
+import { necesitaCopia } from '@/domain/copiaSeguridad';
+import { formatearJornadas, formatearMinutos } from '@/domain/formato';
+import { useCargar } from '@/hooks/useCargar';
+
+export default function Inicio() {
+  const { datos } = useCargar(async (db) => {
+    const activos = await listarPedidos(db, { soloActivos: true });
+    return {
+      pedidosActivos: activos.length,
+      minutosRestantes: activos
+        .filter((p) => p.estado !== 'completado')
+        .reduce((t, p) => t + p.resumen.minutosRestantes, 0),
+      pendientesEntrega: activos.reduce((t, p) => t + p.resumen.unidadesDisponibles, 0),
+      horasJornada: await obtenerHorasJornada(db),
+      avisoCopia: necesitaCopia(await obtenerUltimaCopia(db), await hayDatos(db), new Date()),
+    };
+  }, []);
+
+  return (
+    <Pantalla>
+      {datos?.avisoCopia && (
+        <Tarjeta onPress={() => router.push('/copia')}>
+          <Titulo>⚠️ Haz una copia de seguridad</Titulo>
+          <Texto secundario>Hace más de una semana (o nunca) que no guardas tus datos. Toca aquí.</Texto>
+        </Tarjeta>
+      )}
+
+      <Tarjeta>
+        <Titulo>Carga de trabajo</Titulo>
+        <Fila>
+          <Dato etiqueta="Pedidos activos" valor={datos?.pedidosActivos ?? '—'} />
+          <Dato etiqueta="Listas para entregar" valor={datos?.pendientesEntrega ?? '—'} />
+        </Fila>
+        <Dato etiqueta="Tiempo restante" valor={datos ? formatearMinutos(datos.minutosRestantes) : '—'} />
+        {datos && datos.minutosRestantes > 0 && (
+          <Texto secundario>≈ {formatearJornadas(datos.minutosRestantes, datos.horasJornada)}</Texto>
+        )}
+      </Tarjeta>
+
+      <Boton titulo="Pedidos" onPress={() => router.push('/pedidos')} />
+      <Boton titulo="Placas y procesos" onPress={() => router.push('/placas')} />
+      <Boton titulo="Nuevo pedido" variante="secundario" onPress={() => router.push('/pedidos/nuevo')} />
+      <Boton titulo="Ajustes y copia de seguridad" variante="secundario" onPress={() => router.push('/ajustes')} />
+    </Pantalla>
+  );
+}

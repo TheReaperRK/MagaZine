@@ -1,0 +1,161 @@
+// Acceso a datos de placas y sus pasos (receta).
+
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import type { PasoImportado } from '@/domain/importacion';
+import type { PasoPlaca, Placa, TipoOperacion } from '@/domain/tipos';
+
+type FilaPlaca = {
+  id: number;
+  codigo: string;
+  nombre: string;
+  descripcion: string | null;
+  creado_en: string;
+};
+
+type FilaPasoPlaca = {
+  id: number;
+  placa_id: number;
+  orden: number;
+  nombre: string;
+  tipo: TipoOperacion;
+  componente: string | null;
+  lote_referencia: number;
+  minutos_lote: number;
+};
+
+const aPlaca = (f: FilaPlaca): Placa => ({
+  id: f.id,
+  codigo: f.codigo,
+  nombre: f.nombre,
+  descripcion: f.descripcion,
+  creadoEn: f.creado_en,
+});
+
+const aPasoPlaca = (f: FilaPasoPlaca): PasoPlaca => ({
+  id: f.id,
+  placaId: f.placa_id,
+  orden: f.orden,
+  nombre: f.nombre,
+  tipo: f.tipo,
+  componente: f.componente,
+  loteReferencia: f.lote_referencia,
+  minutosLote: f.minutos_lote,
+});
+
+export type NuevaPlaca = { codigo: string; nombre: string; descripcion: string | null };
+
+export type NuevoPaso = Omit<PasoPlaca, 'id' | 'placaId' | 'orden'>;
+
+export async function listarPlacas(db: SQLiteDatabase): Promise<(Placa & { numPasos: number })[]> {
+  const filas = await db.getAllAsync<FilaPlaca & { num_pasos: number }>(
+    `SELECT p.*, (SELECT COUNT(*) FROM pasos_placa s WHERE s.placa_id = p.id) AS num_pasos
+     FROM placas p ORDER BY p.codigo`,
+  );
+  return filas.map((f) => ({ ...aPlaca(f), numPasos: f.num_pasos }));
+}
+
+export async function obtenerPlaca(db: SQLiteDatabase, id: number): Promise<Placa | null> {
+  const f = await db.getFirstAsync<FilaPlaca>('SELECT * FROM placas WHERE id = ?', id);
+  return f ? aPlaca(f) : null;
+}
+
+export async function crearPlaca(db: SQLiteDatabase, placa: NuevaPlaca): Promise<number> {
+  const r = await db.runAsync(
+    'INSERT INTO placas (codigo, nombre, descripcion) VALUES (?, ?, ?)',
+    placa.codigo,
+    placa.nombre,
+    placa.descripcion,
+  );
+  return r.lastInsertRowId;
+}
+
+export async function actualizarPlaca(db: SQLiteDatabase, id: number, placa: NuevaPlaca) {
+  await db.runAsync(
+    'UPDATE placas SET codigo = ?, nombre = ?, descripcion = ? WHERE id = ?',
+    placa.codigo,
+    placa.nombre,
+    placa.descripcion,
+    id,
+  );
+}
+
+export async function contarPedidosDePlaca(db: SQLiteDatabase, id: number): Promise<number> {
+  const f = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM pedidos WHERE placa_id = ?', id);
+  return f?.n ?? 0;
+}
+
+/** Falla (FK RESTRICT) si la placa tiene pedidos. Comprobar antes con contarPedidosDePlaca. */
+export async function eliminarPlaca(db: SQLiteDatabase, id: number) {
+  await db.runAsync('DELETE FROM placas WHERE id = ?', id);
+}
+
+export async function listarPasosPlaca(db: SQLiteDatabase, placaId: number): Promise<PasoPlaca[]> {
+  const filas = await db.getAllAsync<FilaPasoPlaca>(
+    'SELECT * FROM pasos_placa WHERE placa_id = ? ORDER BY orden',
+    placaId,
+  );
+  return filas.map(aPasoPlaca);
+}
+
+async function siguienteOrden(db: SQLiteDatabase, placaId: number): Promise<number> {
+  const f = await db.getFirstAsync<{ m: number | null }>(
+    'SELECT MAX(orden) AS m FROM pasos_placa WHERE placa_id = ?',
+    placaId,
+  );
+  return (f?.m ?? 0) + 1;
+}
+
+async function insertarPaso(db: SQLiteDatabase, placaId: number, orden: number, paso: NuevoPaso) {
+  await db.runAsync(
+    `INSERT INTO pasos_placa (placa_id, orden, nombre, tipo, componente, lote_referencia, minutos_lote)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    placaId,
+    orden,
+    paso.nombre,
+    paso.tipo,
+    paso.componente,
+    paso.loteReferencia,
+    paso.minutosLote,
+  );
+}
+
+export async function agregarPaso(db: SQLiteDatabase, placaId: number, paso: NuevoPaso) {
+  await insertarPaso(db, placaId, await siguienteOrden(db, placaId), paso);
+}
+
+/** Añade al final de la receta los pasos importados de un Excel. */
+export async function agregarPasosImportados(db: SQLiteDatabase, placaId: number, pasos: PasoImportado[]) {
+  await db.withTransactionAsync(async () => {
+    let orden = await siguienteOrden(db, placaId);
+    for (const p of pasos) {
+      await insertarPaso(db, placaId, orden++, p);
+    }
+  });
+}
+
+export async function eliminarPaso(db: SQLiteDatabase, paso: PasoPlaca) {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM pasos_placa WHERE id = ?', paso.id);
+    await db.runAsync(
+      'UPDATE pasos_placa SET orden = orden - 1 WHERE placa_id = ? AND orden > ?',
+      paso.placaId,
+      paso.orden,
+    );
+  });
+}
+
+/** Intercambia el orden de un paso con el anterior (-1) o el siguiente (+1). */
+export async function moverPaso(db: SQLiteDatabase, paso: PasoPlaca, direccion: -1 | 1) {
+  const destino = paso.orden + direccion;
+  await db.withTransactionAsync(async () => {
+    const r = await db.runAsync(
+      'UPDATE pasos_placa SET orden = ? WHERE placa_id = ? AND orden = ?',
+      paso.orden,
+      paso.placaId,
+      destino,
+    );
+    if (r.changes === 0) return; // ya era el primero/último
+    await db.runAsync('UPDATE pasos_placa SET orden = ? WHERE id = ?', destino, paso.id);
+  });
+}
