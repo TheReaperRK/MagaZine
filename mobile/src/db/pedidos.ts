@@ -3,7 +3,9 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { calcularEstado, resumenPedido, type ResumenPedido } from '@/domain/calculos';
+import { encajadoDesdeColumnas, type ColumnasEncajado } from '@/domain/encajado';
 import type {
+  Encajado,
   Entrega,
   EstadoPedido,
   OrigenRegistro,
@@ -74,7 +76,8 @@ export type NuevoPedido = {
 
 export type PedidoDetalle = {
   pedido: Pedido;
-  placa: { codigo: string; nombre: string };
+  /** Encajado actual de la placa (no se copia en el pedido). */
+  placa: { codigo: string; nombre: string; encajado: Encajado | null };
   pasos: PasoPedido[];
   entregas: Entrega[];
   resumen: ResumenPedido;
@@ -132,8 +135,10 @@ async function totalEntregado(db: SQLiteDatabase, pedidoId: number): Promise<num
 }
 
 export async function obtenerPedido(db: SQLiteDatabase, id: number): Promise<PedidoDetalle | null> {
-  const f = await db.getFirstAsync<FilaPedido & { placa_codigo: string; placa_nombre: string }>(
-    `SELECT p.*, pl.codigo AS placa_codigo, pl.nombre AS placa_nombre
+  const f = await db.getFirstAsync<FilaPedido & ColumnasEncajado & { placa_codigo: string; placa_nombre: string }>(
+    `SELECT p.*, pl.codigo AS placa_codigo, pl.nombre AS placa_nombre,
+            pl.encajado_tipo, pl.encajado_pisos, pl.encajado_peines, pl.encajado_largos,
+            pl.encajado_lado_a, pl.encajado_lado_b, pl.encajado_por_alojamiento, pl.encajado_con_tapa
      FROM pedidos p JOIN placas pl ON pl.id = p.placa_id WHERE p.id = ?`,
     id,
   );
@@ -149,7 +154,7 @@ export async function obtenerPedido(db: SQLiteDatabase, id: number): Promise<Ped
   const entregado = entregas.reduce((t, e) => t + e.cantidad, 0);
   return {
     pedido: aPedido(f),
-    placa: { codigo: f.placa_codigo, nombre: f.placa_nombre },
+    placa: { codigo: f.placa_codigo, nombre: f.placa_nombre, encajado: encajadoDesdeColumnas(f) },
     pasos,
     entregas: entregas.map((e) => ({
       id: e.id,

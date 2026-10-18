@@ -2,14 +2,17 @@
 
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { encajadoAColumnas, encajadoDesdeColumnas, type ColumnasEncajado } from '@/domain/encajado';
 import type { PasoImportado } from '@/domain/importacion';
-import type { PasoPlaca, Placa, TipoOperacion } from '@/domain/tipos';
+import type { Encajado, PasoPlaca, Placa, TipoOperacion } from '@/domain/tipos';
 
-type FilaPlaca = {
+type FilaPlaca = ColumnasEncajado & {
   id: number;
   codigo: string;
   nombre: string;
   descripcion: string | null;
+  foto: string | null;
+  foto_encajado: string | null;
   creado_en: string;
 };
 
@@ -29,6 +32,9 @@ const aPlaca = (f: FilaPlaca): Placa => ({
   codigo: f.codigo,
   nombre: f.nombre,
   descripcion: f.descripcion,
+  encajado: encajadoDesdeColumnas(f),
+  foto: f.foto,
+  fotoEncajado: f.foto_encajado,
   creadoEn: f.creado_en,
 });
 
@@ -45,6 +51,8 @@ const aPasoPlaca = (f: FilaPasoPlaca): PasoPlaca => ({
 
 export type NuevaPlaca = { codigo: string; nombre: string; descripcion: string | null };
 
+export type FotosPlaca = { foto: string | null; fotoEncajado: string | null };
+
 export type NuevoPaso = Omit<PasoPlaca, 'id' | 'placaId' | 'orden'>;
 
 export async function listarPlacas(db: SQLiteDatabase): Promise<(Placa & { numPasos: number })[]> {
@@ -60,14 +68,57 @@ export async function obtenerPlaca(db: SQLiteDatabase, id: number): Promise<Plac
   return f ? aPlaca(f) : null;
 }
 
-export async function crearPlaca(db: SQLiteDatabase, placa: NuevaPlaca): Promise<number> {
+export async function crearPlaca(
+  db: SQLiteDatabase,
+  placa: NuevaPlaca & FotosPlaca & { encajado: Encajado | null },
+): Promise<number> {
+  const e = encajadoAColumnas(placa.encajado);
   const r = await db.runAsync(
-    'INSERT INTO placas (codigo, nombre, descripcion) VALUES (?, ?, ?)',
+    `INSERT INTO placas (codigo, nombre, descripcion, foto, foto_encajado,
+                         encajado_tipo, encajado_pisos, encajado_peines, encajado_largos,
+                         encajado_lado_a, encajado_lado_b, encajado_por_alojamiento, encajado_con_tapa)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     placa.codigo,
     placa.nombre,
     placa.descripcion,
+    placa.foto,
+    placa.fotoEncajado,
+    e.encajado_tipo,
+    e.encajado_pisos,
+    e.encajado_peines,
+    e.encajado_largos,
+    e.encajado_lado_a,
+    e.encajado_lado_b,
+    e.encajado_por_alojamiento,
+    e.encajado_con_tapa,
   );
   return r.lastInsertRowId;
+}
+
+export async function actualizarEncajado(db: SQLiteDatabase, id: number, encajado: Encajado | null) {
+  const e = encajadoAColumnas(encajado);
+  await db.runAsync(
+    `UPDATE placas SET encajado_tipo = ?, encajado_pisos = ?, encajado_peines = ?, encajado_largos = ?,
+                       encajado_lado_a = ?, encajado_lado_b = ?, encajado_por_alojamiento = ?,
+                       encajado_con_tapa = ?
+     WHERE id = ?`,
+    e.encajado_tipo,
+    e.encajado_pisos,
+    e.encajado_peines,
+    e.encajado_largos,
+    e.encajado_lado_a,
+    e.encajado_lado_b,
+    e.encajado_por_alojamiento,
+    e.encajado_con_tapa,
+    id,
+  );
+}
+
+/** Cambia una de las dos fotos. Borrar el archivo anterior es cosa de quien llama. */
+export async function actualizarFoto(db: SQLiteDatabase, id: number, cual: keyof FotosPlaca, nombre: string | null) {
+  // Nombre de columna fijo (no viene del usuario).
+  const columna = cual === 'foto' ? 'foto' : 'foto_encajado';
+  await db.runAsync(`UPDATE placas SET ${columna} = ? WHERE id = ?`, nombre, id);
 }
 
 export async function actualizarPlaca(db: SQLiteDatabase, id: number, placa: NuevaPlaca) {
@@ -85,7 +136,10 @@ export async function contarPedidosDePlaca(db: SQLiteDatabase, id: number): Prom
   return f?.n ?? 0;
 }
 
-/** Falla (FK RESTRICT) si la placa tiene pedidos. Comprobar antes con contarPedidosDePlaca. */
+/**
+ * Falla (FK RESTRICT) si la placa tiene pedidos. Comprobar antes con contarPedidosDePlaca.
+ * Las fotos (archivos) las borra quien llama.
+ */
 export async function eliminarPlaca(db: SQLiteDatabase, id: number) {
   await db.runAsync('DELETE FROM placas WHERE id = ?', id);
 }

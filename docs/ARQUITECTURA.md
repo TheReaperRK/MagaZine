@@ -30,11 +30,11 @@ sin simulador y reutilizar si algún día hay versión web o servidor.
 | Carpeta | Contenido |
 |---|---|
 | `app/` | Pantallas. Cada archivo es una ruta (Expo Router). `_layout.tsx` monta la BD y la navegación. |
-| `domain/` | `tipos.ts` (modelo), `calculos.ts` (tiempos/progreso/entregas), `formato.ts`, `importacion.ts` (filas Excel → pasos), `__tests__/`. |
+| `domain/` | `tipos.ts` (modelo), `calculos.ts` (tiempos/progreso/entregas), `encajado.ts`, `formato.ts`, `importacion.ts` (filas Excel → pasos), `copiaSeguridad.ts`, `__tests__/`. |
 | `db/` | `migraciones.ts` (esquema versionado), `placas.ts`, `pedidos.ts`, `ajustes.ts`. Mapean filas `snake_case` a tipos `camelCase`. |
 | `excel/` | `leerExcel.ts`: abre el selector de archivos, lee con SheetJS y delega en `domain/importacion`. |
-| `archivos/` | `copiaSeguridad.ts`: crear/compartir/elegir el archivo de copia y deshacer restauración (ver COPIA_SEGURIDAD.md). |
-| `components/` | `ui.tsx` (todos los estilos centralizados), `etiquetas.ts` (textos de enums). |
+| `archivos/` | `copiaSeguridad.ts`: crear/compartir/elegir el archivo de copia y deshacer restauración (ver COPIA_SEGURIDAD.md). `fotos.ts`: cámara/galería, reducir, guardar y borrar fotos. |
+| `components/` | `ui.tsx` (todos los estilos centralizados), `etiquetas.ts` (textos de enums), `foto.tsx` (foto editable y miniatura), `encajado.tsx` (formulario de encajado). |
 | `hooks/` | `useCargar`: carga datos de la BD al enfocar la pantalla. |
 
 ## Rutas
@@ -44,7 +44,7 @@ sin simulador y reutilizar si algún día hay versión web o servidor.
 | `/` | Inicio: resumen de carga de trabajo |
 | `/placas` | Lista de placas |
 | `/placas/nueva` | Crear placa (modal) |
-| `/placas/[id]` | Detalle: pasos, añadir/ordenar/eliminar, importar Excel |
+| `/placas/[id]` | Detalle: foto, encajado (+ foto), pasos, añadir/ordenar/eliminar, importar Excel |
 | `/pedidos` | Lista de pedidos (activos / todos) |
 | `/pedidos/nuevo?placaId=` | Crear pedido con estimación de tiempo (modal) |
 | `/pedidos/[id]` | Detalle: avance por paso, entregas, planificador |

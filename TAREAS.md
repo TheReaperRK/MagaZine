@@ -22,6 +22,14 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 - [x] Copia de seguridad: exportar JSON (menú compartir), restaurar con validación completa,
       deshacer restauración, aviso semanal en Inicio — ver [docs/COPIA_SEGURIDAD.md](docs/COPIA_SEGURIDAD.md)
 
+## Hecho (v0.3.0)
+
+- [x] Foto de la placa y foto del encajado
+- [x] Encajado por separadores (pisos, A × B) o por peines (pisos, peines, largos, por alojamiento)
+- [x] Cálculo de placas por caja y nº de cajas en pedidos y entregas
+- [x] Tapa de la caja (en separadores resta un piso útil)
+- [x] Fotos incluidas en la copia de seguridad (y compatibilidad con copias anteriores)
+
 ## Siguiente: depende del usuario
 
 - [ ] 🔴 **Recibir el formato real de los Excel** y adaptar `mobile/src/domain/importacion.ts` + tests
@@ -43,6 +51,14 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 - [ ] 🟠 Configurar ESLint (`npx expo lint`) y añadirlo a la comprobación previa
 - [ ] 🟢 Selector de fecha nativo en lugar de texto AAAA-MM-DD
 - [ ] 🟢 Fechas mostradas en hora local (SQLite guarda UTC con `datetime('now')`)
+
+## Encajado y fotos
+
+- [ ] 🟠 Responder P23–P27 (VARIABLES.md): más tipos de encajado, medidas de caja, varias fotos, encajado en el pedido
+- [ ] 🟢 Registrar entregas por cajas (indicar nº de cajas en vez de placas)
+- [ ] 🟢 Varias fotos por placa (tabla `fotos`) si hace falta
+- [ ] 🟢 Copia de seguridad en `.zip` si hay muchas fotos (hoy van en base64 dentro del JSON)
+- [ ] 🟢 Textos de permisos de cámara/fotos: en Expo Go salen los de Expo; los de `app.json` se verán en el build propio
 
 ## Fase 2 — Excel
 

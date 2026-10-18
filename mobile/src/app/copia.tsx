@@ -20,7 +20,7 @@ function formatearFecha(iso: string): string {
 }
 
 function describir(r: ResumenCopia): string {
-  return `${r.placas} placas, ${r.pedidos} pedidos, ${r.registros} registros de avance y ${r.entregas} entregas`;
+  return `${r.placas} placas, ${r.pedidos} pedidos, ${r.registros} registros de avance, ${r.entregas} entregas y ${r.fotos} fotos`;
 }
 
 export default function CopiaSeguridad() {

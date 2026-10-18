@@ -30,9 +30,9 @@ El formato es JSON, igual en iOS y Android.
 ```json
 {
   "app": "magazine",
-  "formato": 1,
-  "versionEsquema": 1,
-  "versionApp": "0.2.0",
+  "formato": 2,
+  "versionEsquema": 4,
+  "versionApp": "0.3.0",
   "creadoEn": "2026-10-18T17:30:00.000Z",
   "tablas": {
     "placas": [{ "id": 1, "codigo": "PL-1", "nombre": "…", "descripcion": null, "creado_en": "…" }],
@@ -42,9 +42,14 @@ El formato es JSON, igual en iOS y Android.
     "registros_progreso": [ … ],
     "entregas": [ … ],
     "ajustes": [{ "clave": "horas_jornada", "valor": "8" }]
+  },
+  "archivos": {
+    "1729270000000-ab12cd.jpg": "/9j/4AAQSkZJRgABAQ…"
   }
 }
 ```
+
+- `archivos` *(formato 2)*: fotos de placas y encajado en base64 (solo las que usan las placas).
 
 - Las filas van **tal cual** están en SQLite (columnas `snake_case`, mismos ids). Ver MODELO_DATOS.md.
 - `formato`: versión de la estructura del archivo. `versionEsquema`: versión de la BD (`PRAGMA user_version`).
@@ -56,8 +61,10 @@ El formato es JSON, igual en iOS y Android.
    que estén todas las tablas y columnas, tipos correctos, valores permitidos (estados, tipos de operación),
    ids sin repetir, códigos de placa únicos y que todas las referencias (pedido → placa, registro → paso…) existan.
    Si algo falla: mensaje claro y **no se cambia nada**.
-2. Se guarda `antes-de-restaurar.json` en la carpeta de documentos de la app (para *Deshacer*).
+   Los nombres de las fotos se comprueban con una lista blanca (letras, números, `-`, `_` y `.jpg/.jpeg/.png`).
+2. Se guarda `antes-de-restaurar.json` (con fotos) en la carpeta de documentos de la app (para *Deshacer*).
 3. Borrado + inserción en **una sola transacción**: si falla a mitad, se revierte todo.
+4. Después se sustituyen las fotos (si la BD falló, las fotos actuales no se tocan).
 
 ## Compatibilidad de versiones
 
@@ -65,13 +72,14 @@ El formato es JSON, igual en iOS y Android.
 |---|---|---|
 | misma `versionEsquema` | | ✅ se restaura |
 | `versionEsquema` mayor | más antigua | ❌ "actualiza la app" |
-| `versionEsquema` menor | más nueva | ❌ hoy. **Al crear la migración v2 hay que añadir la conversión** de copias v1 en `validarCopia` |
+| `versionEsquema` menor | más nueva | ✅ se convierte con `MIGRACIONES_COPIA` (v1 → v2: placas sin fotos ni encajado; v2 → v3: peines a 1 por alojamiento; v3 → v4: peines "sin tapa") |
+| `formato` 1 (sin `archivos`) | | ✅ se restaura sin fotos |
 
 ## Al cambiar el esquema de la BD (checklist)
 
 - [ ] Nueva migración en `src/db/migraciones.ts`
 - [ ] Actualizar `TABLAS_COPIA` en `src/domain/copiaSeguridad.ts` (el test `esquemaCopia.test.ts` falla si no coinciden)
-- [ ] Convertir copias de la versión anterior (para poder seguir restaurándolas)
+- [ ] Añadir la conversión en `MIGRACIONES_COPIA` (para poder seguir restaurando copias antiguas) y un test
 - [ ] Actualizar este documento y MODELO_DATOS.md
 
 ## Código

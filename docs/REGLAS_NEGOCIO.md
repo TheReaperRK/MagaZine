@@ -66,6 +66,63 @@ Supone que los pasos son secuenciales y que una placa está terminada cuando ha 
 
 Se recalcula tras cada registro, entrega o eliminación. "Reabrir" quita la cancelación.
 
+## Encajado (cómo va la placa en la caja)
+
+Implementado en `mobile/src/domain/encajado.ts` (tests en `encajado.test.ts`).
+
+| Tipo | Datos | Ejemplo |
+|---|---|---|
+| **Por separadores** | separadores · placas por lado (A × B) · tapa | 16 separadores · 7 × 7 · con tapa |
+| **Por peines** | pisos · peines · largos · placas por alojamiento · tapa | 1 piso · 4 peines · 5 largos · 1 · sin tapa |
+| Sin definir | — | — |
+
+La pregunta **"¿La caja lleva tapa?"** es obligatoria en los dos tipos.
+
+### Placas por caja
+
+**Separadores** (tapa definida con la empresa, 2026-10-18)
+- `pisos útiles = separadores − 1` si lleva tapa (el último separador hace de tapa y no lleva placas);
+  sin tapa, `pisos útiles = separadores`.
+- `placas por caja = pisos útiles × A × B`
+
+| Ejemplo | Cálculo | Placas/caja |
+|---|---|---|
+| 16 separadores, 7 × 7, sin tapa | 16 × 49 | **784** |
+| 16 separadores, 7 × 7, con tapa | 15 × 49 | **735** |
+
+Con tapa hacen falta al menos 2 separadores.
+
+**Peines** (definido con la empresa, 2026-10-18)
+- `filas = peines + 1`: no hay peine ni al principio ni al final de la caja, así que 4 peines dan 5 filas.
+  *(Corregido 2026-10-18: al principio se había entendido peines + 2.)*
+- `alojamientos por fila = largos − 1`: los largos hacen de pared (los dos extremos y los repartidos),
+  así que 5 largos dan 4 alojamientos.
+- `placas por caja = filas × alojamientos × placas por alojamiento × pisos`
+- La **tapa no quita piso** en peines: se registra solo como información.
+
+| Ejemplo | Cálculo | Placas/caja |
+|---|---|---|
+| 4 peines, 5 largos, 1 por alojamiento, 1 piso | 5 × 4 × 1 × 1 | **20** |
+| ídem, 2 por alojamiento | 5 × 4 × 2 × 1 | **40** |
+| ídem, 2 por alojamiento, 2 pisos | 5 × 4 × 2 × 2 | **80** |
+
+### Cajas
+`cajas = ⌈placas / placas por caja⌉`. Se indica cuántas van llenas y cuántas placas lleva la última,
+p. ej. 500 placas a 40/caja = **13 cajas (12 llenas + 1 con 20 placas)**.
+
+Se muestra en:
+- **nuevo pedido**: cajas del pedido completo;
+- **detalle del pedido**: cajas del pedido, de las placas listas para entregar, de la entrega que se está escribiendo, de cada entrega registrada y del planificador;
+- botón **"Usar solo cajas llenas"** en entregas, que pone en la cantidad las placas de cajas completas disponibles.
+
+### Reglas
+- Todos los valores son enteros mayores que 0. Con peines hacen falta **al menos 2 largos**.
+- Al cambiar de tipo se descartan los campos del otro tipo.
+- El encajado es de la **placa**, no se copia en el pedido: si se cambia, cambian las cajas de los pedidos existentes.
+- Placas guardadas con esquemas anteriores: las de peines pasan a 1 por alojamiento y "sin tapa"; las de
+  separadores quedan "sin definir" hasta indicar las placas por lado y la tapa.
+- Se puede añadir una **foto del encajado** además de la foto de la placa.
+
 ## Receta vs. pedido
 
 Al crear un pedido se **copian** los pasos de la placa. Cambiar la receta después no

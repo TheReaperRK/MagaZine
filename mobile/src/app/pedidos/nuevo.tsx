@@ -7,6 +7,7 @@ import { obtenerHorasJornada } from '@/db/ajustes';
 import { crearPedido } from '@/db/pedidos';
 import { listarPasosPlaca, listarPlacas } from '@/db/placas';
 import { minutosTotales } from '@/domain/calculos';
+import { describirCajas } from '@/domain/encajado';
 import { formatearJornadas, formatearMinutos, parsearEntero } from '@/domain/formato';
 import { useCargar } from '@/hooks/useCargar';
 
@@ -32,6 +33,7 @@ export default function NuevoPedido() {
 
   const cantidadN = parsearEntero(cantidad);
   const estimado = datos && cantidadN && cantidadN > 0 ? minutosTotales(datos.pasos, cantidadN) : null;
+  const placaElegida = datos?.placas.find((p) => p.id === placaId);
 
   async function guardar() {
     if (!placaId || !cantidadN || cantidadN <= 0 || referencia.trim() === '') {
@@ -79,6 +81,11 @@ export default function NuevoPedido() {
           <Texto secundario>
             ≈ {formatearJornadas(estimado, datos.horasJornada)} · {datos.pasos.length} pasos
           </Texto>
+          {cantidadN !== null && (
+            <Texto secundario>
+              📦 {placaElegida?.encajado ? describirCajas(cantidadN, placaElegida.encajado) : 'Encajado sin definir en esta placa'}
+            </Texto>
+          )}
         </Tarjeta>
       )}
 

@@ -18,6 +18,7 @@ import {
   registrarProgreso,
 } from '@/db/pedidos';
 import { pendientePaso, planEntregaParcial, validarEntrega, validarRegistroProgreso } from '@/domain/calculos';
+import { cajasNecesarias, capacidad, describirCajas } from '@/domain/encajado';
 import { formatearJornadas, formatearMinutos, formatearPorcentaje, parsearEntero } from '@/domain/formato';
 import type { PasoPedido } from '@/domain/tipos';
 import { useCargar } from '@/hooks/useCargar';
@@ -66,6 +67,12 @@ export default function DetallePedido() {
   const nPlan = parsearEntero(cantidadPlan);
   const plan = nPlan && nPlan > 0 ? planEntregaParcial(pasos, pedido.cantidad, resumen.unidadesEntregadas, nPlan) : null;
 
+  // Cajas (si la placa tiene encajado definido)
+  const encajado = placa.encajado;
+  const porCaja = encajado ? capacidad(encajado).porCaja : 0;
+  const cajasLlenasDisponibles = porCaja > 0 ? cajasNecesarias(resumen.unidadesDisponibles, porCaja).llenas : 0;
+  const nEntrega = parsearEntero(cantidadEntrega);
+
   return (
     <Pantalla>
       <Stack.Screen options={{ title: pedido.referencia }} />
@@ -93,6 +100,13 @@ export default function DetallePedido() {
           <Dato etiqueta="Entregadas" valor={resumen.unidadesEntregadas} />
           <Dato etiqueta="Para entregar" valor={resumen.unidadesDisponibles} />
         </Fila>
+        {encajado ? (
+          <Texto secundario>
+            📦 {porCaja} placas por caja · pedido completo: {describirCajas(pedido.cantidad, encajado)}
+          </Texto>
+        ) : (
+          <Texto secundario>📦 Define el encajado de la placa para calcular las cajas.</Texto>
+        )}
         {pedido.notas && <Texto secundario>{pedido.notas}</Texto>}
       </Tarjeta>
 
@@ -123,7 +137,20 @@ export default function DetallePedido() {
           {resumen.unidadesDisponibles} placas terminadas listas para entregar · faltan {resumen.unidadesPendientesEntrega}{' '}
           por entregar
         </Texto>
+        {encajado && resumen.unidadesDisponibles > 0 && (
+          <Texto secundario>Listas: {describirCajas(resumen.unidadesDisponibles, encajado)}</Texto>
+        )}
         <Campo etiqueta="Placas a entregar" valor={cantidadEntrega} onCambio={setCantidadEntrega} teclado="number-pad" />
+        {encajado && nEntrega !== null && nEntrega > 0 && (
+          <Texto secundario>= {describirCajas(nEntrega, encajado)}</Texto>
+        )}
+        {cajasLlenasDisponibles > 0 && !cancelado && (
+          <Boton
+            titulo={`Usar solo cajas llenas (${cajasLlenasDisponibles} × ${porCaja} = ${cajasLlenasDisponibles * porCaja})`}
+            variante="secundario"
+            onPress={() => setCantidadEntrega(String(cajasLlenasDisponibles * porCaja))}
+          />
+        )}
         <Boton
           titulo="Registrar entrega parcial"
           deshabilitado={cancelado || resumen.unidadesDisponibles === 0}
@@ -133,6 +160,7 @@ export default function DetallePedido() {
           <Fila key={e.id}>
             <Texto>
               {e.fecha.slice(0, 16)} · {e.cantidad} placas
+              {encajado ? ` · ${describirCajas(e.cantidad, encajado)}` : ''}
             </Texto>
             <Boton
               titulo="Quitar"
@@ -167,6 +195,7 @@ export default function DetallePedido() {
           <>
             <Dato etiqueta={`Tiempo para tener ${plan.unidades} placas más`} valor={formatearMinutos(plan.minutosNecesarios)} />
             <Texto secundario>≈ {formatearJornadas(plan.minutosNecesarios, horasJornada)}</Texto>
+            {encajado && plan.unidades > 0 && <Texto secundario>📦 {describirCajas(plan.unidades, encajado)}</Texto>}
             {plan.detalle
               .filter((d) => d.unidadesFaltan > 0)
               .map((d) => (

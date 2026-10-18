@@ -2,9 +2,14 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Keyboard } from 'react-native';
 
+import { borrarFoto } from '@/archivos/fotos';
+import { EditorEncajado } from '@/components/encajado';
 import { ETIQUETA_OPERACION } from '@/components/etiquetas';
+import { FotoEditable } from '@/components/foto';
 import { Boton, Campo, Dato, Fila, Pantalla, Selector, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
 import {
+  actualizarEncajado,
+  actualizarFoto,
   agregarPaso,
   agregarPasosImportados,
   contarPedidosDePlaca,
@@ -15,9 +20,15 @@ import {
   obtenerPlaca,
 } from '@/db/placas';
 import { minutosPorPlaca, minutosPorUnidad } from '@/domain/calculos';
+import {
+  describirEncajado,
+  encajadoAFormulario,
+  explicarCapacidad,
+  validarFormularioEncajado,
+} from '@/domain/encajado';
 import { formatearMinutos, parsearEntero, parsearNumero } from '@/domain/formato';
 import { interpretarNombre } from '@/domain/importacion';
-import { TIPOS_OPERACION, type PasoPlaca, type TipoOperacion } from '@/domain/tipos';
+import { TIPOS_OPERACION, type Encajado, type PasoPlaca, type Placa, type TipoOperacion } from '@/domain/tipos';
 import { elegirYLeerExcel } from '@/excel/leerExcel';
 import { useCargar } from '@/hooks/useCargar';
 
@@ -76,6 +87,8 @@ export default function DetallePlaca() {
         style: 'destructive',
         onPress: async () => {
           await eliminarPlaca(db, placaId);
+          borrarFoto(placa.foto);
+          borrarFoto(placa.fotoEncajado);
           router.back();
         },
       },
@@ -92,7 +105,27 @@ export default function DetallePlaca() {
           <Dato etiqueta="Pasos" valor={pasos.length} />
           <Dato etiqueta="Tiempo por placa" valor={formatearMinutos(minutosPorPlaca(pasos))} />
         </Fila>
+        <FotoEditable
+          titulo="Foto de la placa"
+          nombre={placa.foto}
+          onCambiar={async (n) => {
+            await actualizarFoto(db, placaId, 'foto', n);
+            await recargar();
+          }}
+        />
       </Tarjeta>
+
+      <TarjetaEncajado
+        placa={placa}
+        onGuardar={async (e) => {
+          await actualizarEncajado(db, placaId, e);
+          await recargar();
+        }}
+        onCambiarFoto={async (n) => {
+          await actualizarFoto(db, placaId, 'fotoEncajado', n);
+          await recargar();
+        }}
+      />
 
       <Boton
         titulo="Nuevo pedido de esta placa"
@@ -140,6 +173,59 @@ export default function DetallePlaca() {
       </Texto>
       <Boton titulo="Eliminar placa" variante="peligro" onPress={borrarPlaca} />
     </Pantalla>
+  );
+}
+
+function TarjetaEncajado({
+  placa,
+  onGuardar,
+  onCambiarFoto,
+}: {
+  placa: Placa;
+  onGuardar: (e: Encajado | null) => Promise<void>;
+  onCambiarFoto: (nombre: string | null) => Promise<void>;
+}) {
+  const [editando, setEditando] = useState(false);
+  const [formulario, setFormulario] = useState(encajadoAFormulario(placa.encajado));
+
+  async function guardar() {
+    const r = validarFormularioEncajado(formulario);
+    if (!r.ok) {
+      Alert.alert('Encajado no válido', r.error);
+      return;
+    }
+    await onGuardar(r.encajado);
+    Keyboard.dismiss();
+    setEditando(false);
+  }
+
+  return (
+    <Tarjeta>
+      <Titulo>Encajado</Titulo>
+      {editando ? (
+        <>
+          <EditorEncajado valor={formulario} onCambio={setFormulario} />
+          <Fila>
+            <Boton titulo="Cancelar" variante="secundario" onPress={() => setEditando(false)} />
+            <Boton titulo="Guardar" onPress={guardar} />
+          </Fila>
+        </>
+      ) : (
+        <>
+          <Texto>{describirEncajado(placa.encajado)}</Texto>
+          {placa.encajado && <Texto secundario>{explicarCapacidad(placa.encajado)}</Texto>}
+          <Boton
+            titulo={placa.encajado ? 'Editar encajado' : 'Definir encajado'}
+            variante="secundario"
+            onPress={() => {
+              setFormulario(encajadoAFormulario(placa.encajado));
+              setEditando(true);
+            }}
+          />
+        </>
+      )}
+      <FotoEditable titulo="Foto del encajado" nombre={placa.fotoEncajado} onCambiar={onCambiarFoto} />
+    </Tarjeta>
   );
 }
 

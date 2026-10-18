@@ -24,6 +24,17 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 | P10 | Días laborables (L–V), festivos, turnos | No se usan aún |
 | P11 | ¿Varios pedidos se reparten la misma capacidad? ¿Prioridades? | No se modela |
 
+## Encajado
+
+| # | Pregunta | Supuesto actual | Impacto |
+|---|---|---|---|
+| P22 | ¿Cuántas placas caben en una caja según el encajado? | ✅ **Respondida 2026-10-18**: separadores = pisos útiles (separadores − tapa) × A × B; peines = (peines + 1) × (largos − 1) × por alojamiento × pisos | Implementado (REGLAS_NEGOCIO.md) |
+| P26 | ¿Se puede mezclar en una caja placas de distintos pedidos? ¿Se aceptan cajas incompletas? | Sí, la última caja puede ir incompleta | Cálculo de cajas por entrega |
+| P27 | ¿El encajado debería copiarse en el pedido (como los pasos) para que no cambie si se edita la placa? | No, se usa el actual de la placa | Cajas de pedidos antiguos |
+| P23 | ¿Hay más tipos de encajado aparte de separadores y peines? | Solo esos dos | Nuevo valor en `TIPOS_ENCAJADO` + migración |
+| P24 | ¿Hace falta registrar medidas o referencia de la caja? | No | Nuevas columnas |
+| P25 | ¿Más de una foto por placa (cara/cruz, detalle de soldadura)? | 1 de placa + 1 de encajado | Tabla `fotos` en vez de columnas |
+
 ## Pedidos y entregas
 
 | # | Pregunta | Supuesto actual |
@@ -53,5 +64,7 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 | Verbos para deducir el tipo | `src/domain/importacion.ts` → `VERBOS` | puntear, soldar, cortar, montar, inspeccionar, revisar |
 | Cabeceras Excel reconocidas | `src/domain/importacion.ts` → `CABECERAS` | ver IMPORTACION_EXCEL.md |
 | Nombre del archivo de BD | `src/app/_layout.tsx` → `NOMBRE_BD` | `magazine.db` |
+| Tamaño de las fotos | `src/archivos/fotos.ts` → `ANCHO_MAXIMO`, `CALIDAD_JPEG` | 1280 px, 0.7 |
+| Tipos de encajado | `src/domain/tipos.ts` → `TIPOS_ENCAJADO` | separadores, peines |
 | Días para el aviso de copia | `src/domain/copiaSeguridad.ts` → `DIAS_AVISO_COPIA` | 7 |
 | Colores | `src/components/ui.tsx` → `colores` | — |

@@ -7,7 +7,7 @@ avance (total o parcial) y gestionar entregas parciales.
 - **Plataforma prioritaria:** iOS (iPhone / iPad).
 - **Plataforma secundaria:** Android (mismo código; ver [docs/IOS_ANDROID.md](docs/IOS_ANDROID.md)).
 - **Datos:** 100 % locales en el dispositivo (SQLite). Sin servidor ni cuentas.
-- **Estado:** v0.2.0, base funcional (MVP) con copia de seguridad. Ver [TAREAS.md](TAREAS.md).
+- **Estado:** v0.3.0, base funcional (MVP) con copia de seguridad, fotos y encajado. Ver [TAREAS.md](TAREAS.md).
 
 ## Qué hace hoy
 
@@ -16,6 +16,9 @@ avance (total o parcial) y gestionar entregas parciales.
 | Crear placas (modelo de producto) con su receta de pasos | ✅ |
 | Paso = "N placas = M minutos" (p. ej. *Puntear electrolítico; 10 placas = 54 min*) | ✅ |
 | Reordenar / eliminar pasos | ✅ |
+| Foto de la placa y del encajado (cámara o galería) | ✅ |
+| Encajado: por separadores (separadores, A × B, tapa) o por peines (pisos, peines, largos, por alojamiento, tapa) | ✅ |
+| Placas por caja y nº de cajas por pedido / entrega | ✅ |
 | Importar pasos desde Excel (formato provisional) | ✅ provisional |
 | Crear pedido (p. ej. 500 placas) y ver el tiempo total estimado | ✅ |
 | Registrar avance parcial de un paso o finalizarlo | ✅ |
@@ -77,5 +80,5 @@ Detalles de compilación para App Store / Android en [docs/IOS_ANDROID.md](docs/
 ## Stack
 
 Expo SDK 57 · React Native 0.86 · React 19.2 · TypeScript 6 · Expo Router · expo-sqlite ·
-expo-document-picker · expo-file-system · expo-sharing · SheetJS (xlsx 0.20.3).
+expo-document-picker · expo-file-system · expo-sharing · expo-image-picker · expo-image-manipulator · SheetJS (xlsx 0.20.3).
 Motivos en [docs/DECISIONES.md](docs/DECISIONES.md).

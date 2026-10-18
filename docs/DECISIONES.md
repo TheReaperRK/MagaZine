@@ -101,6 +101,23 @@ expo-file-system `File`/`Paths`, expo-sharing, expo-router) son iguales en 57.
 - ⚠️ Antes de subir de SDK, comprobar que Expo Go de la App Store ya lo soporta
   (Expo Go → Ajustes muestra los SDK soportados). Una vez se use un *development build* propio, esta restricción desaparece.
 
+## ADR-012 — Fotos como archivos; en la BD solo el nombre; en la copia en base64
+**Fecha:** 2026-10-18 · **Estado:** aceptada
+
+**Decisión:**
+- Las fotos se guardan como JPEG en `<documentos de la app>/fotos/`, reducidas a 1280 px (≈150 KB).
+  Se reduce con `expo-image-manipulator`; se hacen/eligen con `expo-image-picker` (ambos en Expo Go).
+- En la BD solo el nombre del archivo, porque la ruta absoluta de la app en iOS cambia entre actualizaciones.
+- En la copia de seguridad van dentro del JSON en base64 (formato de copia 2), para que siga siendo un
+  único archivo fácil de compartir. Los nombres se validan con una lista blanca (`NOMBRE_ARCHIVO_SEGURO`)
+  para que un archivo manipulado no pueda escribir fuera de la carpeta de fotos.
+
+**Consecuencias:**
+- ✅ BD ligera; copia en un solo archivo; funciona igual en iOS y Android.
+- ⚠️ La copia crece ~200 KB por foto (base64). Con cientos de fotos convendría un `.zip` (ver TAREAS).
+- ⚠️ Las fotos y la BD no se escriben en una misma transacción: al restaurar se escribe primero la BD
+  (transacción) y luego las fotos.
+
 ## ADR-009 — Diseño mínimo, estilos centralizados
 **Fecha:** 2026-10-18 · **Estado:** aceptada
 

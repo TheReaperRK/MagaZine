@@ -1,7 +1,10 @@
 import { router } from 'expo-router';
+import { View } from 'react-native';
 
-import { Boton, Pantalla, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
+import { MiniaturaFoto } from '@/components/foto';
+import { Boton, Fila, Pantalla, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
 import { listarPlacas } from '@/db/placas';
+import { describirEncajado } from '@/domain/encajado';
 import { useCargar } from '@/hooks/useCargar';
 
 export default function ListaPlacas() {
@@ -14,10 +17,17 @@ export default function ListaPlacas() {
       {placas?.length === 0 && <Vacio texto="Aún no hay placas. Crea la primera con sus pasos de proceso." />}
       {placas?.map((p) => (
         <Tarjeta key={p.id} onPress={() => router.push({ pathname: '/placas/[id]', params: { id: p.id } })}>
-          <Titulo>
-            {p.codigo} · {p.nombre}
-          </Titulo>
-          <Texto secundario>{p.numPasos} pasos</Texto>
+          <Fila>
+            <MiniaturaFoto nombre={p.foto} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Titulo>
+                {p.codigo} · {p.nombre}
+              </Titulo>
+              <Texto secundario>
+                {p.numPasos} pasos · {describirEncajado(p.encajado)}
+              </Texto>
+            </View>
+          </Fila>
         </Tarjeta>
       ))}
     </Pantalla>

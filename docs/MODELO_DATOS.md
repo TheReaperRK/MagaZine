@@ -1,7 +1,7 @@
 # Modelo de datos
 
 Base de datos SQLite local `magazine.db` (expo-sqlite). Esquema definido en
-`mobile/src/db/migraciones.ts`. Versión actual del esquema: **1**
+`mobile/src/db/migraciones.ts`. Versión actual del esquema: **4**
 (guardada en `PRAGMA user_version`).
 
 ## Diagrama
@@ -32,6 +32,19 @@ ajustes (clave/valor)
 | nombre | TEXT NOT NULL | |
 | descripcion | TEXT | opcional |
 | creado_en | TEXT | `datetime('now')`, UTC |
+| foto | TEXT | *(v2)* nombre del archivo en `<documentos>/fotos/`, o NULL |
+| foto_encajado | TEXT | *(v2)* ídem, foto de cómo va en la caja |
+| encajado_tipo | TEXT | *(v2)* `separadores` · `peines` · NULL (sin definir) |
+| encajado_pisos | INTEGER > 0 | *(v2)* separadores: **nº de separadores**; peines: nº de pisos |
+| encajado_peines | INTEGER > 0 | *(v2)* solo peines |
+| encajado_largos | INTEGER > 0 | *(v2)* solo peines |
+| encajado_lado_a | INTEGER > 0 | *(v3)* solo separadores: placas por lado (7 de 7 × 7) |
+| encajado_lado_b | INTEGER > 0 | *(v3)* solo separadores |
+| encajado_por_alojamiento | INTEGER > 0 | *(v3)* solo peines; la migración pone 1 en las placas por peines existentes |
+| encajado_con_tapa | INTEGER 0/1 | *(v4)* ¿lleva tapa? En separadores resta 1 piso útil. La migración pone 0 en las de peines |
+
+**Fotos:** en la BD se guarda solo el **nombre** del archivo (`1729270000000-ab12cd.jpg`), nunca la ruta:
+en iOS la ruta de la app cambia en cada actualización. Las fotos se reducen a 1280 px de ancho (JPEG 70 %).
 
 ### `pasos_placa` — receta de la placa
 | Columna | Tipo | Notas |

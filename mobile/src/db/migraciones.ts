@@ -79,6 +79,32 @@ export const MIGRACIONES: string[] = [
   );
   INSERT INTO ajustes (clave, valor) VALUES ('horas_jornada', '8');
   `,
+
+  // v2 — fotos y encajado de la placa
+  `
+  ALTER TABLE placas ADD COLUMN foto TEXT;
+  ALTER TABLE placas ADD COLUMN foto_encajado TEXT;
+  ALTER TABLE placas ADD COLUMN encajado_tipo TEXT CHECK (encajado_tipo IN ('separadores', 'peines'));
+  ALTER TABLE placas ADD COLUMN encajado_pisos INTEGER CHECK (encajado_pisos > 0);
+  ALTER TABLE placas ADD COLUMN encajado_peines INTEGER CHECK (encajado_peines > 0);
+  ALTER TABLE placas ADD COLUMN encajado_largos INTEGER CHECK (encajado_largos > 0);
+  `,
+
+  // v3 — datos para calcular placas por caja
+  `
+  ALTER TABLE placas ADD COLUMN encajado_lado_a INTEGER CHECK (encajado_lado_a > 0);
+  ALTER TABLE placas ADD COLUMN encajado_lado_b INTEGER CHECK (encajado_lado_b > 0);
+  ALTER TABLE placas ADD COLUMN encajado_por_alojamiento INTEGER CHECK (encajado_por_alojamiento > 0);
+  UPDATE placas SET encajado_por_alojamiento = 1 WHERE encajado_tipo = 'peines';
+  `,
+
+  // v4 — ¿la caja lleva tapa? (en separadores, la tapa es un separador sin placas)
+  `
+  ALTER TABLE placas ADD COLUMN encajado_con_tapa INTEGER CHECK (encajado_con_tapa IN (0, 1));
+  -- En peines la tapa no cambia el cálculo: se asume "sin tapa". Las de separadores
+  -- se quedan sin contestar (ya estaban incompletas: les faltan las placas por lado).
+  UPDATE placas SET encajado_con_tapa = 0 WHERE encajado_tipo = 'peines';
+  `,
 ];
 
 export const VERSION_ESQUEMA = MIGRACIONES.length;

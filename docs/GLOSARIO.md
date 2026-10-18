@@ -13,6 +13,15 @@
 | **Terminada** | Placa que ha pasado por todos los pasos | `unidadesTerminadas()` |
 | **Entrega parcial** | Entregar parte del pedido antes de terminarlo entero | `Entrega` |
 | **Jornada** | Día de trabajo de N horas (Ajustes) | `aJornadas()` |
+| **Encajado** | Cómo se colocan las placas en la caja | `Encajado`, columnas `encajado_*` |
+| **Por separadores** | Encajado en pisos separados por láminas; se indican separadores, placas por lado (7 × 7) y tapa | tipo `separadores` |
+| **Tapa** | Cierre de la caja. En separadores, el último separador hace de tapa: 16 separadores con tapa = 15 pisos útiles | `conTapa` |
+| **Pisos útiles** | Pisos que llevan placas (separadores − tapa) | `pisosUtiles` |
+| **Por peines** | Encajado con peines y largos; se indican pisos, peines, largos y placas por alojamiento | tipo `peines` |
+| **Peine** | Pieza que divide la caja en filas. No hay peine en los extremos: N peines = N + 1 filas | `peines` |
+| **Largo** | Pieza que hace de pared a lo largo de la fila (incluidos los extremos): N largos = N − 1 alojamientos | `largos` |
+| **Alojamiento** | Hueco entre dos largos dentro de una fila, donde van 1 o más placas | `porAlojamiento` |
+| **Placas por caja** | Capacidad de una caja según el encajado | `capacidad()` |
 | **Punteado** | Fijar con puntos de soldadura antes de soldar del todo | tipo `punteado` |
 | **Soldadura TIG** | Soldadura con electrodo de tungsteno y gas inerte | tipo `soldadura` |
 | **Electrolítico** | Condensador electrolítico (componente) | `componente` |

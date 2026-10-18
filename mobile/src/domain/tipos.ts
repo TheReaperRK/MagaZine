@@ -22,12 +22,31 @@ export const ESTADOS_PEDIDO = [
 
 export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number];
 
+export const TIPOS_ENCAJADO = ['separadores', 'peines'] as const;
+
+export type TipoEncajado = (typeof TIPOS_ENCAJADO)[number];
+
+/**
+ * Cómo se colocan las placas en la caja (cálculo en domain/encajado.ts).
+ * - Por separadores: nº de separadores (16) y placas por lado de cada piso (7 × 7).
+ *   Si la caja lleva tapa, un separador hace de tapa: 16 separadores → 15 pisos útiles.
+ * - Por peines: pisos (2), peines (4), largos (5) y placas por alojamiento (1).
+ *   La tapa es solo informativa (no quita piso).
+ */
+export type Encajado =
+  | { tipo: 'separadores'; pisos: number; ladoA: number; ladoB: number; conTapa: boolean }
+  | { tipo: 'peines'; pisos: number; peines: number; largos: number; porAlojamiento: number; conTapa: boolean };
+
 /** Modelo de placa (producto) con su receta de pasos. */
 export type Placa = {
   id: number;
   codigo: string;
   nombre: string;
   descripcion: string | null;
+  encajado: Encajado | null;
+  /** Nombre del archivo en la carpeta de fotos de la app (no ruta completa). */
+  foto: string | null;
+  fotoEncajado: string | null;
   creadoEn: string;
 };
 

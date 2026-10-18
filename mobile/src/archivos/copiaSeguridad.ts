@@ -12,12 +12,15 @@ import { leerTablas, restaurarTablas } from '@/db/copiaSeguridad';
 import { VERSION_ESQUEMA } from '@/db/migraciones';
 import {
   crearCopia,
+  fotosReferenciadas,
   nombreArchivoCopia,
   resumenCopia,
   validarCopia,
   type CopiaSeguridad,
   type ResumenCopia,
 } from '@/domain/copiaSeguridad';
+
+import { leerFotosBase64, reemplazarFotos } from './fotos';
 
 /**
  * Copia automática de los datos actuales justo antes de restaurar otra.
@@ -27,7 +30,8 @@ import {
 const ARCHIVO_ANTES_DE_RESTAURAR = 'antes-de-restaurar.json';
 
 async function generarCopia(db: SQLiteDatabase): Promise<CopiaSeguridad> {
-  return crearCopia(await leerTablas(db), {
+  const tablas = await leerTablas(db);
+  return crearCopia(tablas, await leerFotosBase64(fotosReferenciadas(tablas)), {
     versionEsquema: VERSION_ESQUEMA,
     versionApp: Constants.expoConfig?.version ?? 'desconocida',
     ahora: new Date(),
@@ -90,6 +94,8 @@ export async function elegirCopia(): Promise<CopiaLeida | null> {
 export async function restaurarCopia(db: SQLiteDatabase, copia: CopiaSeguridad) {
   await escribir(new File(Paths.document, ARCHIVO_ANTES_DE_RESTAURAR), await generarCopia(db));
   await restaurarTablas(db, copia, { marcarComoUltimaCopia: true });
+  // Después de la BD: si la transacción falla, las fotos actuales siguen intactas.
+  await reemplazarFotos(copia.archivos);
 }
 
 /** Copia guardada automáticamente antes de la última restauración, si existe. */
@@ -105,6 +111,7 @@ export async function deshacerRestauracion(db: SQLiteDatabase): Promise<boolean>
   if (!anterior?.ok) return false;
   // Sin marcar: se recuperan también los ajustes de entonces (incluida la fecha de la última copia real).
   await restaurarTablas(db, anterior.copia, { marcarComoUltimaCopia: false });
+  await reemplazarFotos(anterior.copia.archivos);
   new File(Paths.document, ARCHIVO_ANTES_DE_RESTAURAR).delete();
   return true;
 }

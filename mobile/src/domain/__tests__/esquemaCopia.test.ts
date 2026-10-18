@@ -32,6 +32,31 @@ test('TABLAS_COPIA tiene exactamente las tablas y columnas del esquema', () => {
   }
 });
 
+test('migración v3: las placas por peines existentes pasan a 1 por alojamiento', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(MIGRACIONES[0]);
+  db.exec(MIGRACIONES[1]);
+  db.exec(`
+    INSERT INTO placas (id, codigo, nombre, encajado_tipo, encajado_pisos, encajado_peines, encajado_largos)
+      VALUES (1, 'P', 'Peines', 'peines', 1, 4, 5);
+    INSERT INTO placas (id, codigo, nombre, encajado_tipo, encajado_pisos) VALUES (2, 'S', 'Separadores', 'separadores', 16);
+  `);
+  db.exec(MIGRACIONES[2]);
+  db.exec(MIGRACIONES[3]);
+  const filas = db
+    .prepare('SELECT id, encajado_por_alojamiento AS pa, encajado_lado_a AS la, encajado_con_tapa AS tapa FROM placas ORDER BY id')
+    .all();
+  assert.deepEqual(
+    filas.map((f) => ({ ...f })),
+    [
+      { id: 1, pa: 1, la: null, tapa: 0 },
+      { id: 2, pa: null, la: null, tapa: null },
+    ],
+  );
+  // CHECK: solo 0/1
+  assert.throws(() => db.exec('UPDATE placas SET encajado_con_tapa = 2 WHERE id = 1'));
+});
+
 test('el orden de TABLAS_COPIA permite borrar e insertar con claves foráneas activas', () => {
   const db = crearBd();
   db.exec(`

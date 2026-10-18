@@ -3,7 +3,7 @@
     "name": "MagaZine",
     "slug": "magazine",
     "scheme": "magazine",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -28,7 +28,15 @@
       "expo-router",
       "expo-sqlite",
       "expo-sharing",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MagaZine usa tus fotos para guardar imágenes de las placas y de su encajado.",
+          "cameraPermission": "MagaZine usa la cámara para fotografiar las placas y su encajado.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
