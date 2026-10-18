@@ -39,6 +39,15 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 - [x] Editar los pasos (tiempos) de una placa, y opcionalmente de sus pedidos en curso
 - [x] Paneles: placas por panel, tiempos por paneles, avance en paneles, Excel con paneles
 
+## ⭐ Pendiente pedido por el usuario
+
+- [ ] 🔴 **Trabajadores predeterminados en Ajustes** (pedido 2026-10-18): poder indicar en Ajustes los
+      trabajadores que trabajan en la empresa (al menos cuántos; quizá también nombres) para usarlos como valor
+      por defecto de "Operarios" en la planificación por calendario y en el fin estimado del pedido
+      (hoy el calendario empieza en 1 operario y el fin estimado del detalle usa siempre 1).
+      Variable a tener en cuenta: ver P38 en [docs/VARIABLES.md](docs/VARIABLES.md).
+- [ ] 🔴 Confirmar en un uso real sin cobertura que la app publicada (EAS Update) abre en Expo Go en modo avión.
+
 ## Siguiente: depende del usuario
 
 - [ ] 🔴 **Recibir el formato real de los Excel** y adaptar `mobile/src/domain/importacion.ts` + tests
@@ -88,6 +97,7 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 - [x] Fecha estimada de fin según horario, días laborables y nº de operarios (v0.4.0)
 - [ ] 🟠 Confirmar hora del descanso y descanso del viernes (P28, P29)
 - [ ] 🟠 Festivos y vacaciones en el calendario (P30)
+- [ ] 🔴 Trabajadores predeterminados en Ajustes (ver "Pendiente pedido por el usuario" arriba; P38)
 - [ ] 🟠 Planificar varios pedidos a la vez compartiendo operarios (P31)
 - [ ] 🟠 Aviso si un pedido no llega a su fecha objetivo (ya se calcula el fin estimado)
 - [ ] 🟠 Carga de trabajo total por tipo de operación (cuántas horas de soldadura TIG pendientes, etc.)
@@ -102,6 +112,10 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 - [ ] 🟢 Búsqueda/filtro de placas y pedidos
 
 ## Fase 5 — Publicación
+
+- [x] EAS Update en canal `preview` para abrir la app en Expo Go sin el PC (2026-10-18)
+- [ ] 🔴 Confirmar en uso real que abre sin conexión (visto bueno inicial del usuario el 2026-10-18) — ver IOS_ANDROID.md
+- [ ] 🟠 Cuenta Apple Developer + build propio para no depender de Expo Go (ADR-014)
 
 - [ ] 🟠 Cuenta Apple Developer (99 €/año) y configurar EAS (`eas.json`)
 - [ ] 🟠 Build de desarrollo / TestFlight para iOS

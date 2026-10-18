@@ -3,6 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Versionado semántico: `MAYOR.MENOR.PARCHE`. La versión de la app está en `mobile/app.json`.
 
+## [Sin publicar]
+
+### Añadido
+- Publicación con **EAS Update** (canal `preview`, proyecto `@thereaperrk/magazine`) para abrir la app en Expo Go
+  sin el PC. Dependencia `expo-updates`; `runtimeVersion` = `exposdk:57.0.0` (ADR-014).
+
+### Pendiente
+- Trabajadores predeterminados de la empresa en Ajustes (TAREAS, P38).
+
 ## [0.4.0] — 2026-10-18
 
 ### Añadido

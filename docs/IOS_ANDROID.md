@@ -24,6 +24,26 @@ Si la Wi-Fi bloquea la conexión: `npx expo start --tunnel`.
 que el que soporta Expo Go de la App Store (pasa justo después de cada lanzamiento de SDK). Solución:
 usar el SDK anterior (`npx expo install expo@^<versión>.0.0` + `npx expo install --fix`). Ver ADR-011.
 
+## Usar la app sin el PC (EAS Update + Expo Go) — en prueba
+
+Para tener la app en el móvil sin depender del PC ni de cobertura (tras la primera descarga):
+
+- Proyecto en Expo: `@thereaperrk/magazine` (https://expo.dev/accounts/thereaperrk/projects/magazine).
+- `runtimeVersion` con `"policy": "sdkVersion"` (`exposdk:57.0.0`): es lo que acepta Expo Go.
+  Cuando haya build propio se puede cambiar a `appVersion`.
+- Publicar una versión nueva (desde `mobile/`):
+  ```bash
+  npx eas-cli@latest update --channel preview --message "descripción" --environment preview --platform ios
+  ```
+- Abrir en Expo Go: `exp://u.expo.dev/0c4d3ad7-a245-4098-bcb3-17721278c9f9?channel-name=preview`
+  (siempre carga la última versión publicada en `preview`).
+- **Datos:** Expo Go guarda una base de datos distinta para esta versión y para la de desarrollo (`npm start`).
+  Para pasar los datos: Copia de seguridad → Exportar en una, Restaurar en la otra.
+- **Sin conexión:** abrir una vez con internet; después, en Expo Go, abrirla desde "Recientes" (no con el QR).
+  Publicada el 2026-10-18 (update group `a718301a-c6a0-4349-9e5c-f0296fa717b4`) con el visto bueno del usuario;
+  falta confirmar un uso real sin cobertura (TAREAS).
+- Decisión y limitaciones: ADR-014 en DECISIONES.md.
+
 ## Instalar la app de verdad en iPhone (TestFlight / App Store)
 
 Se compila en la nube con **EAS Build** (no hace falta Xcode ni Mac):

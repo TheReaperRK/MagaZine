@@ -44,6 +44,7 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 | P30 | ¿Festivos, vacaciones, puentes? | No se tienen en cuenta | Fechas demasiado optimistas esas semanas |
 | P31 | ¿Varios pedidos a la vez comparten operarios? ¿Prioridades? | Cada pedido se planifica como si fuera el único | Fechas optimistas si hay varios pedidos en marcha |
 | P32 | ¿Hay pasos que no puede hacer cualquiera / máquinas limitadas (p. ej. 1 equipo TIG)? | Operarios intercambiables | Con varios operarios el cálculo es aproximado |
+| P38 | **Trabajadores predeterminados de la empresa** (pendiente, pedido 2026-10-18): ¿cuántos trabajadores hay? ¿Se guardan con nombre? ¿Todos hacen todos los pasos? ¿Trabajan todos en el mismo pedido o se reparten? | Hoy no existe el ajuste: el calendario empieza en 1 operario (editable) y el fin estimado del pedido usa 1 | Valor por defecto de "Operarios" en calendario y fin estimado; base para planificar varios pedidos (P31) y asignar avances a personas (P6) |
 
 ## Paneles
 
@@ -86,6 +87,7 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 | Nombre del archivo de BD | `src/app/_layout.tsx` → `NOMBRE_BD` | `magazine.db` |
 | Tamaño de las fotos | `src/archivos/fotos.ts` → `ANCHO_MAXIMO`, `CALIDAD_JPEG` | 1280 px, 0.7 |
 | Tipos de encajado | `src/domain/tipos.ts` → `TIPOS_ENCAJADO` | separadores, peines |
+| Operarios por defecto (calendario y fin estimado) | `src/app/pedidos/planificar.tsx` (`'1'`) y `src/app/pedidos/[id].tsx` (`operarios: 1`) → **pendiente pasar a Ajustes (P38)** | 1 |
 | Horario por defecto | `src/domain/horario.ts` → `HORARIO_POR_DEFECTO` (el guardado está en `ajustes.horario`) | L–J 7–15, V 7–14, 20 min a las 10:00 |
 | Días para el aviso de copia | `src/domain/copiaSeguridad.ts` → `DIAS_AVISO_COPIA` | 7 |
 | Colores | `src/components/ui.tsx` → `colores` | — |

@@ -138,6 +138,24 @@ expo-file-system `File`/`Paths`, expo-sharing, expo-router) son iguales en 57.
 - ⚠️ Varios operarios = reparto ideal del trabajo; no modela máquinas compartidas ni pasos en paralelo.
 - ⚠️ Sin festivos (TAREAS).
 
+## ADR-014 — EAS Update + Expo Go para usar la app sin el PC
+**Fecha:** 2026-10-18 · **Estado:** aceptada (provisional hasta tener cuenta Apple Developer)
+
+**Contexto:** En modo desarrollo Expo Go descarga la app del PC (`npm start`) cada vez: sin PC o sin cobertura no abre.
+Instalar la app de verdad en iPhone exige cuenta Apple Developer (99 €/año) y puede tardar 24–72 h.
+
+**Decisión:** Publicar la app con **EAS Update** en el canal `preview` del proyecto `@thereaperrk/magazine` y abrirla en
+Expo Go con `exp://u.expo.dev/0c4d3ad7-a245-4098-bcb3-17721278c9f9?channel-name=preview`.
+`runtimeVersion` con `policy: sdkVersion` (`exposdk:57.0.0`), que es lo que acepta Expo Go.
+
+**Consecuencias:**
+- ✅ Gratis, sin Mac ni cuenta de Apple. Expo Go guarda la versión descargada.
+- ⚠️ La primera apertura necesita internet. Sin conexión depende de la caché de Expo Go (pendiente de confirmar en uso real).
+- ⚠️ Expo Go guarda **datos separados** para la versión publicada y la de desarrollo: se pasan con la copia de seguridad.
+- ⚠️ Hay que **volver a publicar** (`eas update`) para que el móvil reciba cambios.
+- ⚠️ El enlace del canal es público para quien lo conozca (solo el código de la app; los datos nunca salen del móvil).
+- Al pasar a build propio (TestFlight / ad hoc) se puede cambiar `runtimeVersion` a `appVersion`.
+
 ## ADR-009 — Diseño mínimo, estilos centralizados
 **Fecha:** 2026-10-18 · **Estado:** aceptada
 

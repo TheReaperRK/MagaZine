@@ -40,6 +40,19 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "0c4d3ad7-a245-4098-bcb3-17721278c9f9"
+      }
+    },
+    "owner": "thereaperrk",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/0c4d3ad7-a245-4098-bcb3-17721278c9f9"
     }
   }
 }

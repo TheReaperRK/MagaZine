@@ -79,10 +79,19 @@ npx expo-doctor    # diagnóstico de dependencias Expo
 npx expo install <paquete>   # SIEMPRE usar esto para añadir dependencias
 ```
 
+**Sin el PC** (p. ej. en otro sitio sin cobertura): la app está publicada con EAS Update y se abre en Expo Go con
+`exp://u.expo.dev/0c4d3ad7-a245-4098-bcb3-17721278c9f9?channel-name=preview` (la primera vez con internet). Para
+publicar una versión nueva: `npx eas-cli@latest update --channel preview --message "…" --environment preview --platform ios`.
+
 Detalles de compilación para App Store / Android en [docs/IOS_ANDROID.md](docs/IOS_ANDROID.md).
+
+## Pendiente
+
+Ver [TAREAS.md](TAREAS.md). Lo más inmediato: **trabajadores predeterminados en Ajustes** (nº de operarios por
+defecto para la planificación) y confirmar el uso sin conexión.
 
 ## Stack
 
 Expo SDK 57 · React Native 0.86 · React 19.2 · TypeScript 6 · Expo Router · expo-sqlite ·
-expo-document-picker · expo-file-system · expo-sharing · expo-image-picker · expo-image-manipulator · SheetJS (xlsx 0.20.3).
+expo-document-picker · expo-file-system · expo-sharing · expo-image-picker · expo-image-manipulator · expo-updates (EAS Update) · SheetJS (xlsx 0.20.3).
 Motivos en [docs/DECISIONES.md](docs/DECISIONES.md).
