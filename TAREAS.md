@@ -41,11 +41,10 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 
 ## ⭐ Pendiente pedido por el usuario
 
-- [ ] 🔴 **Trabajadores predeterminados en Ajustes** (pedido 2026-10-18): poder indicar en Ajustes los
-      trabajadores que trabajan en la empresa (al menos cuántos; quizá también nombres) para usarlos como valor
-      por defecto de "Operarios" en la planificación por calendario y en el fin estimado del pedido
-      (hoy el calendario empieza en 1 operario y el fin estimado del detalle usa siempre 1).
-      Variable a tener en cuenta: ver P38 en [docs/VARIABLES.md](docs/VARIABLES.md).
+- [x] **Trabajadores predeterminados en Ajustes** (pedido 2026-10-18, hecho 2026-10-19): nº de trabajadores en
+      Ajustes, usado por defecto en "Operarios" del calendario y en el fin estimado del pedido.
+- [ ] 🟠 Trabajadores con nombre (y quién puede hacer cada paso), si hace falta: depende de P38 en
+      [docs/VARIABLES.md](docs/VARIABLES.md).
 - [ ] 🔴 Confirmar en un uso real sin cobertura que la app publicada (EAS Update) abre en Expo Go en modo avión.
 
 ## Siguiente: depende del usuario
@@ -97,7 +96,7 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 - [x] Fecha estimada de fin según horario, días laborables y nº de operarios (v0.4.0)
 - [ ] 🟠 Confirmar hora del descanso y descanso del viernes (P28, P29)
 - [ ] 🟠 Festivos y vacaciones en el calendario (P30)
-- [ ] 🔴 Trabajadores predeterminados en Ajustes (ver "Pendiente pedido por el usuario" arriba; P38)
+- [x] Trabajadores predeterminados en Ajustes (nº de operarios por defecto, 2026-10-19; nombres según P38)
 - [ ] 🟠 Planificar varios pedidos a la vez compartiendo operarios (P31)
 - [ ] 🟠 Aviso si un pedido no llega a su fecha objetivo (ya se calcula el fin estimado)
 - [ ] 🟠 Carga de trabajo total por tipo de operación (cuántas horas de soldadura TIG pendientes, etc.)

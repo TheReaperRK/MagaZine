@@ -6,6 +6,7 @@ import { HORARIO_POR_DEFECTO } from '../horario.ts';
 import {
   finEstimadoPedido,
   minutosParaTerminadas,
+  operariosValidos,
   planDelDia,
   situacionEn,
   terminadasCon,
@@ -139,4 +140,16 @@ test('qué hacer para la siguiente caja', () => {
   cerca(t.minutos, 35);
   assert.equal(trabajoSiguienteCaja(datos({ porCaja: null })), null);
   assert.equal(trabajoSiguienteCaja(datos({ cantidad: 40, pasos: receta([40, 40, 40]) })), null);
+});
+
+test('operarios válidos: enteros de 1 a 99', () => {
+  assert.equal(operariosValidos(3), 3);
+  assert.equal(operariosValidos('5'), 5);
+  assert.equal(operariosValidos(' 12 '), 12);
+  assert.equal(operariosValidos(0), null);
+  assert.equal(operariosValidos(100), null);
+  assert.equal(operariosValidos(2.5), null);
+  assert.equal(operariosValidos(''), null);
+  assert.equal(operariosValidos(null), null);
+  assert.equal(operariosValidos('abc'), null);
 });

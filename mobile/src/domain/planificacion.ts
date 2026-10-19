@@ -40,6 +40,16 @@ export function terminadasCon(pasos: PasoConProgreso[], cantidad: number, minuto
   return bajo;
 }
 
+/** Operarios por defecto si no se ha indicado nada en Ajustes. */
+export const OPERARIOS_POR_DEFECTO = 1;
+export const MAX_OPERARIOS = 99;
+
+/** Nº de operarios válido (entero de 1 a MAX_OPERARIOS) o null. */
+export function operariosValidos(valor: unknown): number | null {
+  const n = typeof valor === 'string' && valor.trim() !== '' ? Number(valor) : valor;
+  return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= MAX_OPERARIOS ? n : null;
+}
+
 export type DatosPlan = {
   pasos: PasoConProgreso[];
   cantidad: number;

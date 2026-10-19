@@ -109,6 +109,8 @@ para poder deshacer, auditar y, en el futuro, calcular ritmos reales.
 | clave | valor por defecto |
 |---|---|
 | `horas_jornada` | `8` |
+| `horario` | (no existe hasta guardarlo) JSON del horario semanal; si falta, `HORARIO_POR_DEFECTO` |
+| `operarios` | (no existe hasta guardarlo) nº de trabajadores de la empresa, 1–99; si falta, `1` |
 | `ultima_copia` | (no existe hasta la primera copia) fecha ISO de la última copia exportada o restaurada |
 
 ## Migraciones

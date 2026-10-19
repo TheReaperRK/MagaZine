@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { Calendario } from '@/components/calendario';
 import { FotoVista } from '@/components/foto';
 import { Boton, Campo, Dato, Fila, Pantalla, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
-import { obtenerHorario } from '@/db/ajustes';
+import { obtenerHorario, obtenerOperarios } from '@/db/ajustes';
 import { obtenerPedido } from '@/db/pedidos';
 import { capacidad, describirCajas } from '@/domain/encajado';
 import { formatearMinutos, parsearEntero } from '@/domain/formato';
@@ -22,6 +22,7 @@ import {
 } from '@/domain/horario';
 import {
   finEstimadoPedido,
+  OPERARIOS_POR_DEFECTO,
   planDelDia,
   trabajoSiguienteCaja,
   type DatosPlan,
@@ -56,13 +57,19 @@ export default function PlanificarPedido() {
   const pedidoId = Number(id);
   const ahora = useAhora();
   const [dia, setDia] = useState<Date | null>(null);
-  const [operariosTexto, setOperariosTexto] = useState('1');
+  // null = aún no se ha tocado: se usan los trabajadores de Ajustes.
+  const [operariosEditados, setOperariosEditados] = useState<string | null>(null);
 
   const { datos } = useCargar(
-    async (db) => ({ detalle: await obtenerPedido(db, pedidoId), horario: await obtenerHorario(db) }),
+    async (db) => ({
+      detalle: await obtenerPedido(db, pedidoId),
+      horario: await obtenerHorario(db),
+      operarios: await obtenerOperarios(db),
+    }),
     [pedidoId],
   );
 
+  const operariosTexto = operariosEditados ?? String(datos?.operarios ?? OPERARIOS_POR_DEFECTO);
   const operarios = Math.max(1, parsearEntero(operariosTexto) ?? 1);
 
   const plan: DatosPlan | null = useMemo(() => {
@@ -114,7 +121,7 @@ export default function PlanificarPedido() {
             📦 La placa no tiene encajado: se calculan placas, no cajas. Defínelo en la ficha de la placa.
           </Texto>
         )}
-        <Campo etiqueta="Operarios trabajando en el pedido" valor={operariosTexto} onCambio={setOperariosTexto} teclado="number-pad" />
+        <Campo etiqueta="Operarios trabajando en el pedido" valor={operariosTexto} onCambio={setOperariosEditados} teclado="number-pad" />
         <Dato etiqueta="Pedido completo" valor={fin ? cuando(fin, ahora) : 'ya está fabricado'} />
       </Tarjeta>
 

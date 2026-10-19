@@ -169,7 +169,7 @@ Desde **la hora actual** (lo que queda de la jornada de hoy + los días siguient
 - **hora a hora** (cada hora en punto de la jornada y la hora de salida);
 - a qué hora se **cierra cada caja** ese día (y la última caja incompleta, si el pedido termina ese día);
 - qué hay que hacer en cada paso para cerrar la **siguiente caja**;
-- **fin estimado** del pedido (también en el detalle del pedido, con 1 operario).
+- **fin estimado** del pedido (también en el detalle del pedido, con los trabajadores de Ajustes).
 
 ### Día de fin en el calendario
 - El día en que se termina el pedido (última caja) se marca con 🏁 y la hora, y encima del calendario
@@ -186,7 +186,8 @@ Trabajo para tener N placas terminadas: `W(N) = Σ pasos max(0, N − hechas_pas
   de un pedido de 5000 solo se tocan las de las cajas que se van a cerrar.
 - Placas terminadas con M minutos = el mayor N con `W(N) ≤ M` (búsqueda binaria).
 - **Operarios:** el trabajo se reparte entre N personas (M = minutos de horario × N). Es una aproximación: supone que
-  pueden trabajar a la vez sin estorbarse.
+  pueden trabajar a la vez sin estorbarse. N por defecto = **Ajustes → Trabajadores** (entero de 1 a 99, por defecto 1;
+  `operariosValidos`); en el calendario se puede cambiar para esa consulta sin tocar el ajuste.
 
 Ejemplo (receta 8,9 min/placa, 40 placas/caja, lunes desde las 7:00): 40 × 8,9 = 356 min →
 7:00–10:00 (180) + desde 10:20, 176 min → **1.ª caja a las 13:16**; al acabar el lunes, 51 placas = 1 caja.

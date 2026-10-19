@@ -6,7 +6,7 @@ import { Alert, Keyboard } from 'react-native';
 import { ETIQUETA_ESTADO } from '@/components/etiquetas';
 import { BarraProgreso, Boton, Campo, Dato, Fila, Pantalla, Selector, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
 import { FotoVista } from '@/components/foto';
-import { obtenerHorario, obtenerHorasJornada } from '@/db/ajustes';
+import { obtenerHorario, obtenerHorasJornada, obtenerOperarios } from '@/db/ajustes';
 import {
   cancelarPedido,
   eliminarEntrega,
@@ -35,6 +35,7 @@ export default function DetallePedido() {
       detalle: await obtenerPedido(db, pedidoId),
       horasJornada: await obtenerHorasJornada(db),
       horario: await obtenerHorario(db),
+      operarios: await obtenerOperarios(db),
     }),
     [pedidoId],
   );
@@ -81,7 +82,7 @@ export default function DetallePedido() {
   const cajasLlenasDisponibles = porCaja > 0 ? cajasNecesarias(resumen.unidadesDisponibles, porCaja).llenas : 0;
   const nEntrega = parsearEntero(cantidadEntrega);
 
-  // Fin estimado con el horario real (1 operario, terminando caja a caja)
+  // Fin estimado con el horario real (trabajadores de Ajustes, terminando caja a caja)
   const finEstimado = cancelado
     ? null
     : finEstimadoPedido(
@@ -91,7 +92,7 @@ export default function DetallePedido() {
           entregadas: resumen.unidadesEntregadas,
           porCaja: porCaja || null,
           horario: datos.horario,
-          operarios: 1,
+          operarios: datos.operarios,
         },
         new Date(),
       );
@@ -126,7 +127,8 @@ export default function DetallePedido() {
         )}
         {finEstimado && (
           <Texto secundario>
-            🗓 Fin estimado: {formatearDia(finEstimado)} a las {formatearHoraDe(finEstimado)} (según horario, 1 operario)
+            🗓 Fin estimado: {formatearDia(finEstimado)} a las {formatearHoraDe(finEstimado)} (según horario, {datos.operarios}{' '}
+            {datos.operarios === 1 ? 'operario' : 'operarios'})
           </Texto>
         )}
         <Fila>

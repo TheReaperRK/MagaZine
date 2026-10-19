@@ -8,9 +8,9 @@ Versionado semántico: `MAYOR.MENOR.PARCHE`. La versión de la app está en `mob
 ### Añadido
 - Publicación con **EAS Update** (canal `preview`, proyecto `@thereaperrk/magazine`) para abrir la app en Expo Go
   sin el PC. Dependencia `expo-updates`; `runtimeVersion` = `exposdk:57.0.0` (ADR-014).
-
-### Pendiente
-- Trabajadores predeterminados de la empresa en Ajustes (TAREAS, P38).
+- **Trabajadores en Ajustes:** nº de trabajadores de la empresa (1–99, por defecto 1; ajuste `operarios`). Es el
+  valor inicial de "Operarios" en la planificación por calendario (se puede cambiar allí para ese momento) y el que
+  usa el fin estimado del detalle del pedido (antes siempre 1). Entra en la copia de seguridad con los demás ajustes.
 
 ## [0.4.0] — 2026-10-18
 

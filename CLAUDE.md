@@ -1,8 +1,8 @@
 # Instrucciones para asistentes de IA
 
 > **Si el usuario pregunta qué queda pendiente:** la lista está en `TAREAS.md` (sección "⭐ Pendiente pedido por el
-> usuario" primero) y las preguntas abiertas en `docs/VARIABLES.md`. Pendiente destacado: **trabajadores
-> predeterminados de la empresa en Ajustes** (P38), para usarlos como nº de operarios por defecto en la planificación.
+> usuario" primero) y las preguntas abiertas en `docs/VARIABLES.md`. El nº de trabajadores en Ajustes ya está
+> hecho (2026-10-19); falta saber si se quieren con nombre (P38).
 
 - La app está en `mobile/` (Expo SDK 57; no subir de SDK hasta que Expo Go de la App Store lo soporte, ver ADR-011). Lee también `mobile/AGENTS.md` (reglas de Expo: no fiarse de la memoria, consultar docs versionadas).
 - Documentación en `docs/`; backlog en `TAREAS.md`; historial en `CHANGELOG.md`. Mantenerlos al día con cada cambio.

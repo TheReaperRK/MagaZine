@@ -20,7 +20,7 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 | # | Pregunta | Supuesto actual |
 |---|---|---|
 | P8 | Horas por jornada | ✅ Horario real: L–J 7–15, V 7–14, 20 min de descanso (Ajustes). Las 8 h quedan solo para estimaciones rápidas |
-| P9 | ¿Cuántos operarios / puestos de soldadura trabajan a la vez? | 1 por defecto; en el calendario se puede indicar otro número |
+| P9 | ¿Cuántos operarios / puestos de soldadura trabajan a la vez? | Nº de trabajadores de Ajustes (por defecto 1); en el calendario se puede indicar otro número |
 | P10 | Días laborables (L–V), festivos, turnos | L–V según horario; festivos no (P30) |
 | P11 | ¿Varios pedidos se reparten la misma capacidad? ¿Prioridades? | No se modela |
 
@@ -44,7 +44,7 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 | P30 | ¿Festivos, vacaciones, puentes? | No se tienen en cuenta | Fechas demasiado optimistas esas semanas |
 | P31 | ¿Varios pedidos a la vez comparten operarios? ¿Prioridades? | Cada pedido se planifica como si fuera el único | Fechas optimistas si hay varios pedidos en marcha |
 | P32 | ¿Hay pasos que no puede hacer cualquiera / máquinas limitadas (p. ej. 1 equipo TIG)? | Operarios intercambiables | Con varios operarios el cálculo es aproximado |
-| P38 | **Trabajadores predeterminados de la empresa** (pendiente, pedido 2026-10-18): ¿cuántos trabajadores hay? ¿Se guardan con nombre? ¿Todos hacen todos los pasos? ¿Trabajan todos en el mismo pedido o se reparten? | Hoy no existe el ajuste: el calendario empieza en 1 operario (editable) y el fin estimado del pedido usa 1 | Valor por defecto de "Operarios" en calendario y fin estimado; base para planificar varios pedidos (P31) y asignar avances a personas (P6) |
+| P38 | **Trabajadores de la empresa** (pedido 2026-10-18): ¿cuántos trabajadores hay? ¿Se guardan con nombre? ¿Todos hacen todos los pasos? ¿Trabajan todos en el mismo pedido o se reparten? | 2026-10-19: implementado solo el **número** (Ajustes → Trabajadores, por defecto 1); se usa en calendario y fin estimado. Sin nombres; todos hacen todos los pasos y trabajan en el pedido planificado | Valor por defecto de "Operarios" en calendario y fin estimado; base para planificar varios pedidos (P31) y asignar avances a personas (P6) |
 
 ## Paneles
 
