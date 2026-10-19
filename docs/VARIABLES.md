@@ -42,9 +42,12 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 | P28 | ¿A qué hora es el descanso de 20 min? | 10:00 (editable en Ajustes) | Hora exacta de cada caja |
 | P29 | ¿El viernes también hay 20 min de descanso? | Sí ("20 minutos diarios") | Viernes: 6 h 40 min efectivos |
 | P30 | ¿Festivos, vacaciones, puentes? | No se tienen en cuenta | Fechas demasiado optimistas esas semanas |
-| P31 | ¿Varios pedidos a la vez comparten operarios? ¿Prioridades? | Cada pedido se planifica como si fuera el único | Fechas optimistas si hay varios pedidos en marcha |
+| P31 | ¿Varios pedidos a la vez comparten operarios? ¿Prioridades? | 2026-10-19: planificación conjunta de hasta 3 pedidos (comparten operarios; prioridad = orden de selección). El detalle y el calendario de un pedido siguen planificándolo como si fuera el único | Fechas optimistas si hay varios pedidos en marcha |
 | P32 | ¿Hay pasos que no puede hacer cualquiera / máquinas limitadas (p. ej. 1 equipo TIG)? | Operarios intercambiables | Con varios operarios el cálculo es aproximado |
 | P38 | **Trabajadores de la empresa** (pedido 2026-10-18): ¿cuántos trabajadores hay? ¿Se guardan con nombre? ¿Todos hacen todos los pasos? ¿Trabajan todos en el mismo pedido o se reparten? | 2026-10-19: implementado solo el **número** (Ajustes → Trabajadores, por defecto 1); se usa en calendario y fin estimado. Sin nombres; todos hacen todos los pasos y trabajan en el pedido planificado | Valor por defecto de "Operarios" en calendario y fin estimado; base para planificar varios pedidos (P31) y asignar avances a personas (P6) |
+| P39 | Planificación conjunta: ¿se trabaja un pedido entero (sus cajas) y luego el siguiente, o se intercalan cajas de varios? | Orden sugerido: todos con el 1.º, luego el 2.º. El nº de cajas a la hora elegida es el mismo en ambos casos | Solo cambia la hora a la que queda listo cada pedido |
+| P40 | ¿Hace falta planificar juntos pedidos sin encajado (contando placas) o más de 3 pedidos? | No: solo con encajado y hasta 3 | Pedidos que no se pueden elegir |
+| P41 | ¿La caja de pico de un pedido puede ir con otra entrega antes de cerrar el pedido? | No: solo sale cuando cierra el pedido (pedido 2026-10-19) | Cajas por entrega |
 
 ## Paneles
 

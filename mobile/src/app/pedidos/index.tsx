@@ -16,6 +16,11 @@ export default function ListaPedidos() {
   return (
     <Pantalla>
       <Boton titulo="+ Nuevo pedido" onPress={() => router.push('/pedidos/nuevo')} />
+      <Boton
+        titulo="🗓 Planificar varios pedidos juntos"
+        variante="secundario"
+        onPress={() => router.push('/pedidos/conjunto')}
+      />
       <Selector
         opciones={[
           { valor: 1, etiqueta: 'Activos' },

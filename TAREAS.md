@@ -97,7 +97,10 @@ Prioridad: 🔴 alta · 🟠 media · 🟢 baja.
 - [ ] 🟠 Confirmar hora del descanso y descanso del viernes (P28, P29)
 - [ ] 🟠 Festivos y vacaciones en el calendario (P30)
 - [x] Trabajadores predeterminados en Ajustes (nº de operarios por defecto, 2026-10-19; nombres según P38)
-- [ ] 🟠 Planificar varios pedidos a la vez compartiendo operarios (P31)
+- [x] Planificar varios pedidos a la vez compartiendo operarios: opciones de cajas por pedido para un día y hora,
+      ajuste a mano y orden de trabajo (2026-10-19, P31)
+- [ ] 🟠 Confirmar supuestos de la planificación conjunta (P39–P41 en VARIABLES.md)
+- [ ] 🟢 Planificación conjunta con pedidos sin encajado (en placas) o más de 3 pedidos, si hace falta
 - [ ] 🟠 Aviso si un pedido no llega a su fecha objetivo (ya se calcula el fin estimado)
 - [ ] 🟠 Carga de trabajo total por tipo de operación (cuántas horas de soldadura TIG pendientes, etc.)
 - [ ] 🟢 Registrar tiempo real empleado vs. estimado (para recalibrar los tiempos de la receta)

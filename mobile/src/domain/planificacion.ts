@@ -13,7 +13,7 @@ import { minutosPorUnidad } from './calculos.ts';
 import { instanteTrasMinutos, jornadaDe, minutosTrabajablesEntre, tramosDeJornada, type Horario } from './horario.ts';
 import type { PasoPedido, TiempoPaso } from './tipos';
 
-type PasoConProgreso = TiempoPaso & Pick<PasoPedido, 'cantidadCompletada'>;
+export type PasoConProgreso = TiempoPaso & Pick<PasoPedido, 'cantidadCompletada'>;
 
 /** Minutos de trabajo para tener `objetivo` placas pasadas por todos los pasos. */
 export function minutosParaTerminadas(pasos: PasoConProgreso[], objetivo: number): number {
@@ -21,7 +21,7 @@ export function minutosParaTerminadas(pasos: PasoConProgreso[], objetivo: number
 }
 
 /** Placas terminadas ahora (mínimo entre pasos). */
-function terminadasAhora(pasos: PasoConProgreso[], cantidad: number): number {
+export function terminadasAhora(pasos: PasoConProgreso[], cantidad: number): number {
   if (pasos.length === 0) return 0;
   return Math.max(0, Math.min(cantidad, ...pasos.map((p) => p.cantidadCompletada)));
 }

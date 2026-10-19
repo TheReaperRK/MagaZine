@@ -7,6 +7,7 @@ import {
   formatearDia,
   formatearHora,
   HORARIO_POR_DEFECTO as H,
+  horasElegibles,
   horarioDesdeJson,
   instanteTrasMinutos,
   minutosEfectivos,
@@ -81,4 +82,11 @@ test('validar jornada y leer horario guardado', () => {
   assert.deepEqual(horarioDesdeJson('basura'), H);
   assert.deepEqual(horarioDesdeJson(null), H);
   assert.deepEqual(horarioDesdeJson('[1,2]'), H);
+});
+
+test('horas elegibles: horas en punto de la jornada y la salida, solo futuras', () => {
+  const horas = (dia: Date, ahora: Date) => horasElegibles(dia, H, ahora).map((x) => formatearHora(x.getHours() * 60 + x.getMinutes()));
+  assert.deepEqual(horas(f(22, 0), f(19, 9)), ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00']);
+  assert.deepEqual(horas(f(19, 0), f(19, 12, 30)), ['13:00', '14:00', '15:00']);
+  assert.deepEqual(horas(f(18, 0), f(17, 9)), []); // domingo
 });

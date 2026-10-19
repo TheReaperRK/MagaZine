@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { Calendario } from '@/components/calendario';
@@ -28,17 +28,8 @@ import {
   type DatosPlan,
   type Situacion,
 } from '@/domain/planificacion';
+import { useAhora } from '@/hooks/useAhora';
 import { useCargar } from '@/hooks/useCargar';
-
-/** Hora actual, refrescada cada 30 s para que el plan siga "a la hora que es". */
-function useAhora() {
-  const [ahora, setAhora] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setAhora(new Date()), 30_000);
-    return () => clearInterval(t);
-  }, []);
-  return ahora;
-}
 
 function cuando(fecha: Date, ahora: Date): string {
   const d = diasEntre(ahora, fecha);

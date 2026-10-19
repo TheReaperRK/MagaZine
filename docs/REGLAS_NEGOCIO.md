@@ -193,7 +193,33 @@ Ejemplo (receta 8,9 min/placa, 40 placas/caja, lunes desde las 7:00): 40 × 8,9 
 7:00–10:00 (180) + desde 10:20, 176 min → **1.ª caja a las 13:16**; al acabar el lunes, 51 placas = 1 caja.
 
 ### No tiene en cuenta
-Festivos, vacaciones, averías, tiempos de preparación ni otros pedidos que compartan a los operarios (ver TAREAS).
+Festivos, vacaciones, averías, tiempos de preparación ni otros pedidos que compartan a los operarios (para eso,
+la planificación conjunta de abajo).
+
+## Planificación conjunta (varios pedidos)
+
+Implementado en `mobile/src/domain/planificacionConjunta.ts` (tests en `planificacionConjunta.test.ts`).
+Pantalla: Pedidos → **🗓 Planificar varios pedidos juntos**.
+
+- Se eligen **hasta 3 pedidos activos** con encajado (sin encajado no hay cajas que repartir). El **orden en que se
+  marcan es la prioridad**. Operarios por defecto: Ajustes → Trabajadores; todos comparten el mismo tiempo.
+- Se elige **día y hora** de la entrega (horas en punto de la jornada y la hora de salida). Tiempo disponible
+  `M = minutos de horario desde ahora hasta esa hora × operarios`.
+- **Niveles** de cada pedido: nivel k = k cajas listas para entregar = `min(entregadas + k × porCaja, cantidad)`
+  placas terminadas. Coste = `W(N)` (cuenta lo hecho en cada paso y lo entregado). El primer nivel es lo que ya
+  está listo (0 min).
+- **Caja de pico** (última, incompleta): solo es un nivel cuando **cierra el pedido**. Mientras el pedido no se
+  termine, no se envía. Ej.: 100 placas en cajas de 40 con 90 terminadas → 2 cajas listas; la 3.ª (20 placas)
+  solo cuando estén las 100.
+- Un reparto cabe si `Σ coste ≤ M`. **Opciones** = repartos que caben y no desperdician tiempo (no se puede añadir
+  ni una caja más a ningún pedido). Se muestran hasta 6: dando prioridad a cada pedido y varias intermedias.
+  Ej. (A: 100 placas, cajas de 40, 356 min/caja; B: 200 placas, cajas de 50, 445 min/caja; 1200 min):
+  3 A + 0 B (890), 2 A + 1 B (1157), 0 A + 2 B (890). "1 A + 1 B" (801) no sale: aún cabe otra caja de A.
+- **Ajuste a mano** (−/+ por pedido): dice si llega, cuánto sobra o falta y cuándo estaría listo.
+  "Aprovechar el tiempo que sobra" sube los pedidos por orden de prioridad.
+- **Orden de trabajo**: todos los operarios con el 1.er pedido (caja a caja), luego el 2.º… con la hora a la que
+  queda listo cada uno y las placas a hacer en cada paso.
+- Supone que cualquier operario hace cualquier paso de cualquier pedido (P32) y no cuenta festivos (P30).
 
 ## Receta vs. pedido
 

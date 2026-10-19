@@ -19,6 +19,7 @@ export default function RootLayout() {
         <Stack.Screen name="pedidos/nuevo" options={{ title: 'Nuevo pedido', presentation: 'modal' }} />
         <Stack.Screen name="pedidos/[id]" options={{ title: 'Pedido' }} />
         <Stack.Screen name="pedidos/planificar" options={{ title: 'Planificar por calendario' }} />
+        <Stack.Screen name="pedidos/conjunto" options={{ title: 'Planificar varios pedidos' }} />
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="copia" options={{ title: 'Copia de seguridad' }} />
       </Stack>

@@ -167,6 +167,19 @@ export function instanteTrasMinutos(desde: Date, minutos: number, h: Horario): D
   return null;
 }
 
+/**
+ * Horas que se pueden elegir un día como momento de entrega: cada hora en punto dentro
+ * de la jornada (sin la de entrada) y la hora de salida, solo las posteriores a `ahora`.
+ */
+export function horasElegibles(dia: Date, h: Horario, ahora: Date): Date[] {
+  const j = jornadaDe(dia, h);
+  if (!j) return [];
+  const horas: Date[] = [];
+  for (let m = Math.floor(j.inicio / 60) * 60 + 60; m < j.fin; m += 60) horas.push(enMinuto(dia, m));
+  horas.push(enMinuto(dia, j.fin));
+  return horas.filter((x) => x > ahora);
+}
+
 /** ¿Estamos ahora mismo trabajando (dentro de un tramo, no en el descanso)? */
 export function enJornada(ahora: Date, h: Horario): boolean {
   const j = jornadaDe(ahora, h);

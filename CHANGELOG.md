@@ -11,6 +11,14 @@ Versionado semántico: `MAYOR.MENOR.PARCHE`. La versión de la app está en `mob
 - **Trabajadores en Ajustes:** nº de trabajadores de la empresa (1–99, por defecto 1; ajuste `operarios`). Es el
   valor inicial de "Operarios" en la planificación por calendario (se puede cambiar allí para ese momento) y el que
   usa el fin estimado del detalle del pedido (antes siempre 1). Entra en la copia de seguridad con los demás ajustes.
+- **Planificar varios pedidos juntos** (Pedidos → 🗓 Planificar varios pedidos juntos): hasta 3 pedidos activos
+  con encajado compartiendo operarios; prioridad = orden de selección. Para un día y hora, propone combinaciones
+  de cajas listas por pedido (p. ej. 4 de A y 3 de B, o 6 y 2) contando lo ya hecho y entregado; ajuste a mano
+  con −/+ (dice si llega o cuándo estaría), "aprovechar el tiempo que sobra" y orden de trabajo con las placas por
+  paso. La caja de pico (incompleta) solo cuenta cuando cierra el pedido.
+
+### Cambiado
+- `useAhora` pasa a `mobile/src/hooks/useAhora.ts` (compartido por los dos planificadores).
 
 ## [0.4.0] — 2026-10-18
 
