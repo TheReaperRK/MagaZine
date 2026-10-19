@@ -6,7 +6,7 @@ import { hayDatos } from '@/db/copiaSeguridad';
 import { listarPedidos } from '@/db/pedidos';
 import { cargaDeTrabajo } from '@/domain/calculos';
 import { necesitaCopia } from '@/domain/copiaSeguridad';
-import { formatearJornadasDeMinutos, formatearMinutos } from '@/domain/formato';
+import { formatearJornadas, formatearMinutos } from '@/domain/formato';
 import { minutosMediosJornada } from '@/domain/horario';
 import { useCargar } from '@/hooks/useCargar';
 
@@ -50,13 +50,13 @@ export default function Inicio() {
         {datos && carga && carga.minutosTotales > 0 && (
           <>
             <Texto>
-              ≈ {formatearJornadasDeMinutos(carga.minutosPorTrabajador, datos.minutosJornada)}
+              ≈ {formatearJornadas(carga.minutosPorTrabajador, datos.minutosJornada)}
               {datos.minutosJornada > 0 ? ` (jornada media de ${formatearMinutos(datos.minutosJornada)})` : ''}
             </Texto>
             {carga.trabajadores > 1 && (
               <Texto secundario>
                 Total de trabajo: {formatearMinutos(carga.minutosTotales)} ·{' '}
-                {formatearJornadasDeMinutos(carga.minutosTotales, datos.minutosJornada)}
+                {formatearJornadas(carga.minutosTotales, datos.minutosJornada)}
               </Texto>
             )}
           </>

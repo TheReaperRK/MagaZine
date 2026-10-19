@@ -1,6 +1,7 @@
 // Reglas de cálculo de tiempos, progreso y entregas.
 // Documentadas en docs/REGLAS_NEGOCIO.md: si cambias algo aquí, actualiza ese documento.
 
+import { parsearEntero } from './formato.ts';
 import type { EstadoPedido, PasoPedido, TiempoPaso } from './tipos';
 
 /** Minutos que cuesta una sola placa en un paso (54 min / 10 placas = 5,4 min). */
@@ -174,4 +175,60 @@ export type CargaTrabajo = {
 export function cargaDeTrabajo(minutos: number, trabajadores: number): CargaTrabajo {
   const n = Math.max(1, Math.floor(trabajadores));
   return { minutosTotales: minutos, minutosPorTrabajador: minutos / n, trabajadores: n };
+}
+
+export type DatosPedido = {
+  referencia: string;
+  cliente: string | null;
+  cantidad: number;
+  fechaObjetivo: string | null;
+  notas: string | null;
+};
+
+/** Campos del formulario de pedido, tal cual se escriben. */
+export type FormularioPedido = { referencia: string; cliente: string; cantidad: string; fecha: string; notas: string };
+
+/** ¿Es "AAAA-MM-DD" y una fecha que existe (no 2026-02-31)? */
+export function fechaValida(texto: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
+  if (!m) return false;
+  const [a, mes, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const f = new Date(a, mes - 1, d);
+  return f.getFullYear() === a && f.getMonth() === mes - 1 && f.getDate() === d;
+}
+
+/** Cantidad mínima a la que se puede bajar un pedido: lo ya hecho en algún paso o lo ya entregado. */
+export function cantidadMinimaPedido(pasos: Pick<PasoConProgreso, 'cantidadCompletada'>[], entregadas: number): number {
+  return Math.max(1, entregadas, ...pasos.map((p) => p.cantidadCompletada));
+}
+
+/** Valida el formulario de un pedido (nuevo o al editarlo, con `minimo` = cantidadMinimaPedido). */
+export function validarFormularioPedido(
+  f: FormularioPedido,
+  minimo = 1,
+): { ok: true; datos: DatosPedido } | { ok: false; error: string } {
+  const cantidad = parsearEntero(f.cantidad);
+  const referencia = f.referencia.trim();
+  const fecha = f.fecha.trim();
+  if (referencia === '') return { ok: false, error: 'Falta la referencia del pedido.' };
+  if (cantidad === null || cantidad <= 0) return { ok: false, error: 'La cantidad debe ser un número entero mayor que 0.' };
+  if (cantidad < minimo) {
+    return {
+      ok: false,
+      error: `La cantidad no puede ser menor que ${minimo}: ya hay ${minimo} placas hechas en algún paso o entregadas.`,
+    };
+  }
+  if (fecha !== '' && !fechaValida(fecha)) {
+    return { ok: false, error: 'Fecha no válida: usa el formato AAAA-MM-DD, p. ej. 2026-11-30.' };
+  }
+  return {
+    ok: true,
+    datos: {
+      referencia,
+      cliente: f.cliente.trim() || null,
+      cantidad,
+      fechaObjetivo: fecha || null,
+      notas: f.notas.trim() || null,
+    },
+  };
 }

@@ -2,7 +2,7 @@
 
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { calcularEstado, resumenPedido, type ResumenPedido } from '@/domain/calculos';
+import { calcularEstado, resumenPedido, type DatosPedido, type ResumenPedido } from '@/domain/calculos';
 import { encajadoDesdeColumnas, type ColumnasEncajado } from '@/domain/encajado';
 import type {
   Encajado,
@@ -283,6 +283,21 @@ export async function registrarEntrega(db: SQLiteDatabase, pedidoId: number, can
 export async function eliminarEntrega(db: SQLiteDatabase, entrega: Entrega) {
   await db.runAsync('DELETE FROM entregas WHERE id = ?', entrega.id);
   await recalcularEstado(db, entrega.pedidoId);
+}
+
+/** Cambia los datos del pedido (no la placa ni los pasos). Validar antes con validarFormularioPedido. */
+export async function actualizarPedido(db: SQLiteDatabase, pedidoId: number, d: DatosPedido) {
+  await db.runAsync(
+    'UPDATE pedidos SET referencia = ?, cliente = ?, cantidad = ?, fecha_objetivo = ?, notas = ? WHERE id = ?',
+    d.referencia,
+    d.cliente,
+    d.cantidad,
+    d.fechaObjetivo,
+    d.notas,
+    pedidoId,
+  );
+  // Cambiar la cantidad puede completar o reabrir el pedido.
+  await recalcularEstado(db, pedidoId);
 }
 
 export async function cancelarPedido(db: SQLiteDatabase, pedidoId: number) {

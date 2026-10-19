@@ -16,8 +16,15 @@ Versionado semántico: `MAYOR.MENOR.PARCHE`. La versión de la app está en `mob
   de cajas listas por pedido (p. ej. 4 de A y 3 de B, o 6 y 2) contando lo ya hecho y entregado; ajuste a mano
   con −/+ (dice si llega o cuándo estaría), "aprovechar el tiempo que sobra" y orden de trabajo con las placas por
   paso. La caja de pico (incompleta) solo cuenta cuando cierra el pedido.
+- **Editar pedido** (referencia, cliente, cantidad, fecha objetivo, notas) desde el detalle del pedido. La cantidad
+  no puede bajar de lo ya hecho o entregado; el estado se recalcula al guardar.
+- **Editar placa** (código, nombre, descripción) desde la ficha de la placa.
+- **Buscador** en las listas de placas y pedidos (sin mayúsculas ni tildes, varias palabras).
+- Las fechas objetivo se validan de verdad (2026-02-30 ya no se acepta).
 
 ### Cambiado
+- **Jornadas según el horario real en toda la app** (detalle y nuevo pedido incluidos). Se quita de Ajustes
+  "Jornada para estimaciones rápidas" (8 h); Ajustes muestra la jornada media del horario.
 - Inicio: la carga de trabajo (tiempo restante y jornadas) se muestra repartida entre los trabajadores de Ajustes;
   debajo, en gris, el total de trabajo. Las jornadas usan el horario real (jornada media, 7 h 28 min por defecto).
 - `useAhora` pasa a `mobile/src/hooks/useAhora.ts` (compartido por los dos planificadores).

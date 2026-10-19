@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 
 import {
   calcularEstado,
+  cantidadMinimaPedido,
   cargaDeTrabajo,
   minutosPorPlaca,
   minutosPorUnidad,
@@ -11,9 +12,11 @@ import {
   planEntregaParcial,
   resumenPedido,
   validarEntrega,
+  validarFormularioPedido,
+  fechaValida,
   validarRegistroProgreso,
 } from '../calculos.ts';
-import { formatearJornadasDeMinutos, formatearMinutos, parsearNumero } from '../formato.ts';
+import { formatearJornadas, formatearMinutos, parsearNumero } from '../formato.ts';
 
 // Ejemplo real de la empresa (docs/REGLAS_NEGOCIO.md)
 const receta = [
@@ -99,7 +102,35 @@ test('carga de trabajo repartida entre trabajadores', () => {
 });
 
 test('jornadas con la jornada media del horario', () => {
-  assert.equal(formatearJornadasDeMinutos(750, 448), '1,7 jornadas');
-  assert.equal(formatearJornadasDeMinutos(448, 448), '1 jornada');
-  assert.equal(formatearJornadasDeMinutos(100, 0), '— jornadas');
+  assert.equal(formatearJornadas(750, 448), '1,7 jornadas');
+  assert.equal(formatearJornadas(448, 448), '1 jornada');
+  assert.equal(formatearJornadas(100, 0), '— jornadas');
+});
+
+test('fecha válida: formato y que exista', () => {
+  assert.ok(fechaValida('2026-11-30'));
+  assert.ok(fechaValida('2028-02-29'));
+  assert.ok(!fechaValida('2026-02-29'));
+  assert.ok(!fechaValida('2026-13-01'));
+  assert.ok(!fechaValida('30/11/2026'));
+});
+
+test('cantidad mínima al editar: lo hecho en algún paso o lo entregado', () => {
+  assert.equal(cantidadMinimaPedido([{ cantidadCompletada: 30 }, { cantidadCompletada: 10 }], 5), 30);
+  assert.equal(cantidadMinimaPedido([{ cantidadCompletada: 0 }], 40), 40);
+  assert.equal(cantidadMinimaPedido([], 0), 1);
+});
+
+test('validar formulario de pedido', () => {
+  const f = { referencia: ' PED-1 ', cliente: '', cantidad: '100', fecha: '', notas: ' urgente ' };
+  assert.deepEqual(validarFormularioPedido(f), {
+    ok: true,
+    datos: { referencia: 'PED-1', cliente: null, cantidad: 100, fechaObjetivo: null, notas: 'urgente' },
+  });
+  assert.equal(validarFormularioPedido({ ...f, referencia: ' ' }).ok, false);
+  assert.equal(validarFormularioPedido({ ...f, cantidad: '0' }).ok, false);
+  assert.equal(validarFormularioPedido({ ...f, cantidad: '2,5' }).ok, false);
+  assert.equal(validarFormularioPedido({ ...f, fecha: '2026-02-30' }).ok, false);
+  assert.equal(validarFormularioPedido(f, 120).ok, false);
+  assert.equal(validarFormularioPedido(f, 100).ok, true);
 });

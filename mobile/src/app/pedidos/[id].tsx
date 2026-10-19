@@ -6,7 +6,7 @@ import { Alert, Keyboard } from 'react-native';
 import { ETIQUETA_ESTADO } from '@/components/etiquetas';
 import { BarraProgreso, Boton, Campo, Dato, Fila, Pantalla, Selector, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
 import { FotoVista } from '@/components/foto';
-import { obtenerHorario, obtenerHorasJornada, obtenerOperarios } from '@/db/ajustes';
+import { obtenerHorario, obtenerOperarios } from '@/db/ajustes';
 import {
   cancelarPedido,
   eliminarEntrega,
@@ -21,7 +21,7 @@ import {
 import { pendientePaso, planEntregaParcial, validarEntrega, validarRegistroProgreso } from '@/domain/calculos';
 import { cajasNecesarias, capacidad, describirCajas } from '@/domain/encajado';
 import { formatearJornadas, formatearMinutos, formatearPorcentaje, parsearEntero } from '@/domain/formato';
-import { formatearDia, formatearHoraDe } from '@/domain/horario';
+import { formatearDia, formatearHoraDe, minutosMediosJornada } from '@/domain/horario';
 import { formatearPaneles, formatearPlacas, loteEnPlacas, type UnidadLote } from '@/domain/paneles';
 import { finEstimadoPedido } from '@/domain/planificacion';
 import type { PasoPedido } from '@/domain/tipos';
@@ -33,7 +33,6 @@ export default function DetallePedido() {
   const { db, datos, recargar } = useCargar(
     async (db) => ({
       detalle: await obtenerPedido(db, pedidoId),
-      horasJornada: await obtenerHorasJornada(db),
       horario: await obtenerHorario(db),
       operarios: await obtenerOperarios(db),
     }),
@@ -45,7 +44,7 @@ export default function DetallePedido() {
   if (!datos) return null;
   if (!datos.detalle) return <Vacio texto="Pedido no encontrado." />;
   const { pedido, placa, pasos, entregas, resumen } = datos.detalle;
-  const { horasJornada } = datos;
+  const minutosJornada = minutosMediosJornada(datos.horario);
   const cancelado = pedido.estado === 'cancelado';
 
   async function registrar(paso: PasoPedido, cantidad: number, origen: 'manual' | 'finalizar') {
@@ -123,7 +122,7 @@ export default function DetallePedido() {
           <Dato etiqueta="Restante" valor={formatearMinutos(resumen.minutosRestantes)} />
         </Fila>
         {resumen.minutosRestantes > 0 && (
-          <Texto secundario>Restante ≈ {formatearJornadas(resumen.minutosRestantes, horasJornada)}</Texto>
+          <Texto secundario>Restante ≈ {formatearJornadas(resumen.minutosRestantes, minutosJornada)}</Texto>
         )}
         {finEstimado && (
           <Texto secundario>
@@ -238,7 +237,7 @@ export default function DetallePedido() {
         {plan && (
           <>
             <Dato etiqueta={`Tiempo para tener ${plan.unidades} placas más`} valor={formatearMinutos(plan.minutosNecesarios)} />
-            <Texto secundario>≈ {formatearJornadas(plan.minutosNecesarios, horasJornada)}</Texto>
+            <Texto secundario>≈ {formatearJornadas(plan.minutosNecesarios, minutosJornada)}</Texto>
             {encajado && plan.unidades > 0 && <Texto secundario>📦 {describirCajas(plan.unidades, encajado)}</Texto>}
             {plan.detalle
               .filter((d) => d.unidadesFaltan > 0)
@@ -251,6 +250,11 @@ export default function DetallePedido() {
         )}
       </Tarjeta>
 
+      <Boton
+        titulo="Editar datos del pedido"
+        variante="secundario"
+        onPress={() => router.push({ pathname: '/pedidos/editar', params: { id: pedidoId } })}
+      />
       {cancelado ? (
         <Boton
           titulo="Reabrir pedido"

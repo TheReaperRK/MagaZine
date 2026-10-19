@@ -158,6 +158,11 @@ export default function DetallePlaca() {
       <Tarjeta>
         <Titulo>{placa.nombre}</Titulo>
         {placa.descripcion && <Texto secundario>{placa.descripcion}</Texto>}
+        <Boton
+          titulo="Editar código, nombre y descripción"
+          variante="secundario"
+          onPress={() => router.push({ pathname: '/placas/editar', params: { id: placaId } })}
+        />
         <Fila>
           <Dato etiqueta="Pasos" valor={pasos.length} />
           {placa.placasPorPanel ? (

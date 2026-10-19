@@ -3,16 +3,15 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { Boton, Campo, Dato, Pantalla, Selector, Tarjeta, Texto, Titulo, Vacio } from '@/components/ui';
-import { obtenerHorasJornada } from '@/db/ajustes';
+import { obtenerHorario } from '@/db/ajustes';
 import { crearPedido } from '@/db/pedidos';
 import { listarPasosPlaca, listarPlacas } from '@/db/placas';
-import { minutosTotales } from '@/domain/calculos';
+import { minutosTotales, validarFormularioPedido } from '@/domain/calculos';
 import { describirCajas } from '@/domain/encajado';
+import { minutosMediosJornada } from '@/domain/horario';
 import { formatearPlacas } from '@/domain/paneles';
 import { formatearJornadas, formatearMinutos, parsearEntero } from '@/domain/formato';
 import { useCargar } from '@/hooks/useCargar';
-
-const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 export default function NuevoPedido() {
   const params = useLocalSearchParams<{ placaId?: string }>();
@@ -27,7 +26,7 @@ export default function NuevoPedido() {
     async (db) => ({
       placas: (await listarPlacas(db)).filter((p) => p.numPasos > 0),
       pasos: placaId ? await listarPasosPlaca(db, placaId) : [],
-      horasJornada: await obtenerHorasJornada(db),
+      minutosJornada: minutosMediosJornada(await obtenerHorario(db)),
     }),
     [placaId],
   );
@@ -37,22 +36,16 @@ export default function NuevoPedido() {
   const placaElegida = datos?.placas.find((p) => p.id === placaId);
 
   async function guardar() {
-    if (!placaId || !cantidadN || cantidadN <= 0 || referencia.trim() === '') {
-      Alert.alert('Faltan datos', 'Elige placa, cantidad (entero > 0) y referencia del pedido.');
+    if (!placaId) {
+      Alert.alert('Falta la placa', 'Elige la placa del pedido.');
       return;
     }
-    if (fecha.trim() !== '' && !FECHA.test(fecha.trim())) {
-      Alert.alert('Fecha no válida', 'Usa el formato AAAA-MM-DD, p. ej. 2026-11-30.');
+    const v = validarFormularioPedido({ referencia, cliente, cantidad, fecha, notas });
+    if (!v.ok) {
+      Alert.alert('No válido', v.error);
       return;
     }
-    const id = await crearPedido(db, {
-      placaId,
-      cantidad: cantidadN,
-      referencia: referencia.trim(),
-      cliente: cliente.trim() || null,
-      fechaObjetivo: fecha.trim() || null,
-      notas: notas.trim() || null,
-    });
+    const id = await crearPedido(db, { placaId, ...v.datos });
     router.replace({ pathname: '/pedidos/[id]', params: { id } });
   }
 
@@ -80,7 +73,7 @@ export default function NuevoPedido() {
         <Tarjeta>
           <Dato etiqueta="Tiempo total estimado" valor={formatearMinutos(estimado)} />
           <Texto secundario>
-            ≈ {formatearJornadas(estimado, datos.horasJornada)} · {datos.pasos.length} pasos
+            ≈ {formatearJornadas(estimado, datos.minutosJornada)} · {datos.pasos.length} pasos
           </Texto>
           {cantidadN !== null && placaElegida?.placasPorPanel && (
             <Texto secundario>= {formatearPlacas(cantidadN, placaElegida.placasPorPanel)}</Texto>

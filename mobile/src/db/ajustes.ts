@@ -5,7 +5,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { horarioDesdeJson, type Horario } from '@/domain/horario';
 import { OPERARIOS_POR_DEFECTO, operariosValidos } from '@/domain/planificacion';
 
-export const HORAS_JORNADA_POR_DEFECTO = 8;
+// La clave 'horas_jornada' (migración 1) ya no se usa: las jornadas salen del horario real.
 
 /** Horario semanal (JSON). Si no existe, se usa HORARIO_POR_DEFECTO. */
 const CLAVE_HORARIO = 'horario';
@@ -27,15 +27,6 @@ async function guardarAjuste(db: SQLiteDatabase, clave: string, valor: string) {
     clave,
     valor,
   );
-}
-
-export async function obtenerHorasJornada(db: SQLiteDatabase): Promise<number> {
-  const n = Number(await obtenerAjuste(db, 'horas_jornada'));
-  return Number.isFinite(n) && n > 0 ? n : HORAS_JORNADA_POR_DEFECTO;
-}
-
-export async function guardarHorasJornada(db: SQLiteDatabase, horas: number) {
-  await guardarAjuste(db, 'horas_jornada', String(horas));
 }
 
 export async function obtenerHorario(db: SQLiteDatabase): Promise<Horario> {

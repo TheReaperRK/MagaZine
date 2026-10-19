@@ -66,7 +66,7 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 | P12 | ¿Un pedido puede incluir varios modelos de placa? | No: 1 pedido = 1 placa × cantidad |
 | P13 | ¿Se puede entregar una placa a medio hacer? | No: solo terminadas |
 | P14 | ¿Datos de la entrega necesarios (albarán, transportista)? | Solo cantidad, fecha y nota |
-| P15 | ¿Se puede cambiar la cantidad de un pedido ya empezado? | No implementado |
+| P15 | ¿Se puede cambiar la cantidad de un pedido ya empezado? | Sí (2026-10-19), pero no por debajo de lo ya hecho en algún paso o entregado |
 
 ## Uso y datos
 
@@ -83,7 +83,7 @@ Cuando se responda una, anotar la respuesta, la fecha y qué cambió en el códi
 
 | Valor | Dónde | Actual |
 |---|---|---|
-| Horas por jornada por defecto | `src/db/ajustes.ts` → `HORAS_JORNADA_POR_DEFECTO` | 8 |
+| Jornada para pasar tiempo a jornadas | `src/domain/horario.ts` → `minutosMediosJornada` | media del horario (7 h 28 min) |
 | Tipos de operación | `src/domain/tipos.ts` → `TIPOS_OPERACION` | punteado, soldadura, corte, montaje, inspección, otro |
 | Verbos para deducir el tipo | `src/domain/importacion.ts` → `VERBOS` | puntear, soldar, cortar, montar, inspeccionar, revisar |
 | Cabeceras Excel reconocidas | `src/domain/importacion.ts` → `CABECERAS` | ver IMPORTACION_EXCEL.md |

@@ -35,12 +35,20 @@ Supone que los pasos son secuenciales y que una placa está terminada cuando ha 
 
 **Disponibles para entregar** = `terminadas − entregadas`.
 
-**Jornadas** = `minutos / (horas_jornada × 60)` (configurable en Ajustes, por defecto 8 h).
+**Jornadas** = `minutos / jornada media del horario real` (`minutosMediosJornada`: media de minutos efectivos de
+los días laborables; con el horario por defecto (4 × 460 + 400) / 5 = 448 min = 7 h 28 min). Se usa en toda la app.
+El antiguo ajuste "Horas por jornada" (8 h) ya no existe.
+
+**Editar un pedido**: referencia, cliente, cantidad, fecha objetivo y notas (no la placa: los pasos se copiaron al
+crearlo). La cantidad no puede bajar de lo ya hecho en algún paso ni de lo entregado (`cantidadMinimaPedido`); al
+guardar se recalcula el estado (p. ej. bajar la cantidad a lo terminado lo deja "completado"). Fechas: AAAA-MM-DD
+que exista (`fechaValida`).
+
+**Búsqueda** (listas de placas y pedidos): sin mayúsculas ni tildes; cada palabra tiene que aparecer en algún campo
+(placas: código, nombre, descripción; pedidos: referencia, cliente, placa, notas, estado). `domain/busqueda.ts`.
 
 **Carga de trabajo en Inicio** = minutos pendientes de los pedidos activos repartidos entre los trabajadores de Ajustes
-(`cargaDeTrabajo`: `minutos / trabajadores`), en horas y jornadas **del horario real**: jornada = media de minutos
-efectivos de los días laborables (`minutosMediosJornada`; por defecto (4 × 460 + 400) / 5 = 448 min = 7 h 28 min).
-Debajo, en gris, el total de trabajo de una persona. El resto de la app sigue usando "horas por jornada" de Ajustes.
+(`cargaDeTrabajo`: `minutos / trabajadores`), en horas y jornadas. Debajo, en gris, el total de trabajo de una persona.
 
 ## Paneles
 
