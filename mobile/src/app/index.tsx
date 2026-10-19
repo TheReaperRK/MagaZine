@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 
 import { Boton, Dato, Fila, Pantalla, Tarjeta, Texto, Titulo } from '@/components/ui';
-import { obtenerHorasJornada, obtenerUltimaCopia } from '@/db/ajustes';
+import { obtenerHorasJornada, obtenerOperarios, obtenerUltimaCopia } from '@/db/ajustes';
 import { hayDatos } from '@/db/copiaSeguridad';
 import { listarPedidos } from '@/db/pedidos';
+import { cargaDeTrabajo } from '@/domain/calculos';
 import { necesitaCopia } from '@/domain/copiaSeguridad';
 import { formatearJornadas, formatearMinutos } from '@/domain/formato';
 import { useCargar } from '@/hooks/useCargar';
@@ -18,9 +19,11 @@ export default function Inicio() {
         .reduce((t, p) => t + p.resumen.minutosRestantes, 0),
       pendientesEntrega: activos.reduce((t, p) => t + p.resumen.unidadesDisponibles, 0),
       horasJornada: await obtenerHorasJornada(db),
+      trabajadores: await obtenerOperarios(db),
       avisoCopia: necesitaCopia(await obtenerUltimaCopia(db), await hayDatos(db), new Date()),
     };
   }, []);
+  const carga = datos ? cargaDeTrabajo(datos.minutosRestantes, datos.trabajadores) : null;
 
   return (
     <Pantalla>
@@ -37,9 +40,22 @@ export default function Inicio() {
           <Dato etiqueta="Pedidos activos" valor={datos?.pedidosActivos ?? '—'} />
           <Dato etiqueta="Listas para entregar" valor={datos?.pendientesEntrega ?? '—'} />
         </Fila>
-        <Dato etiqueta="Tiempo restante" valor={datos ? formatearMinutos(datos.minutosRestantes) : '—'} />
-        {datos && datos.minutosRestantes > 0 && (
-          <Texto secundario>≈ {formatearJornadas(datos.minutosRestantes, datos.horasJornada)}</Texto>
+        <Dato
+          etiqueta={
+            carga && carga.trabajadores > 1 ? `Tiempo restante con ${carga.trabajadores} trabajadores` : 'Tiempo restante'
+          }
+          valor={carga ? formatearMinutos(carga.minutosPorTrabajador) : '—'}
+        />
+        {datos && carga && carga.minutosTotales > 0 && (
+          <>
+            <Texto>≈ {formatearJornadas(carga.minutosPorTrabajador, datos.horasJornada)}</Texto>
+            {carga.trabajadores > 1 && (
+              <Texto secundario>
+                Total de trabajo: {formatearMinutos(carga.minutosTotales)} ·{' '}
+                {formatearJornadas(carga.minutosTotales, datos.horasJornada)}
+              </Texto>
+            )}
+          </>
         )}
       </Tarjeta>
 

@@ -18,6 +18,8 @@ Versionado semántico: `MAYOR.MENOR.PARCHE`. La versión de la app está en `mob
   paso. La caja de pico (incompleta) solo cuenta cuando cierra el pedido.
 
 ### Cambiado
+- Inicio: la carga de trabajo (tiempo restante y jornadas) se muestra repartida entre los trabajadores de Ajustes;
+  debajo, en gris, el total de trabajo.
 - `useAhora` pasa a `mobile/src/hooks/useAhora.ts` (compartido por los dos planificadores).
 
 ## [0.4.0] — 2026-10-18

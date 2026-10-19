@@ -37,6 +37,9 @@ Supone que los pasos son secuenciales y que una placa está terminada cuando ha 
 
 **Jornadas** = `minutos / (horas_jornada × 60)` (configurable en Ajustes, por defecto 8 h).
 
+**Carga de trabajo en Inicio** = minutos pendientes de los pedidos activos repartidos entre los trabajadores de Ajustes
+(`cargaDeTrabajo`: `minutos / trabajadores`), en horas y jornadas. Debajo, en gris, el total de trabajo de una persona.
+
 ## Paneles
 
 Implementado en `mobile/src/domain/paneles.ts` (tests en `paneles.test.ts`).

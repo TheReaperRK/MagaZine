@@ -161,3 +161,17 @@ export function validarEntrega(resumen: ResumenPedido, cantidad: number): Result
   }
   return { ok: true };
 }
+
+export type CargaTrabajo = {
+  /** Minutos de una persona (suma de todo lo pendiente). */
+  minutosTotales: number;
+  /** Minutos de calendario repartiendo el trabajo entre los trabajadores. */
+  minutosPorTrabajador: number;
+  trabajadores: number;
+};
+
+/** Carga de trabajo repartida entre los trabajadores (supone que todos pueden hacer todo). */
+export function cargaDeTrabajo(minutos: number, trabajadores: number): CargaTrabajo {
+  const n = Math.max(1, Math.floor(trabajadores));
+  return { minutosTotales: minutos, minutosPorTrabajador: minutos / n, trabajadores: n };
+}

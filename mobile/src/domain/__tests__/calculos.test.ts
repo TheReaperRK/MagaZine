@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 
 import {
   calcularEstado,
+  cargaDeTrabajo,
   minutosPorPlaca,
   minutosPorUnidad,
   minutosTotales,
@@ -89,4 +90,10 @@ test('formato', () => {
   assert.equal(formatearMinutos(120), '2 h');
   assert.equal(parsearNumero('5,4'), 5.4);
   assert.equal(parsearNumero('abc'), null);
+});
+
+test('carga de trabajo repartida entre trabajadores', () => {
+  assert.deepEqual(cargaDeTrabajo(2250, 3), { minutosTotales: 2250, minutosPorTrabajador: 750, trabajadores: 3 });
+  assert.deepEqual(cargaDeTrabajo(600, 1), { minutosTotales: 600, minutosPorTrabajador: 600, trabajadores: 1 });
+  assert.equal(cargaDeTrabajo(600, 0).trabajadores, 1);
 });
