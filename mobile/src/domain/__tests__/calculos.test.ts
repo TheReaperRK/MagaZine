@@ -13,7 +13,7 @@ import {
   validarEntrega,
   validarRegistroProgreso,
 } from '../calculos.ts';
-import { formatearMinutos, parsearNumero } from '../formato.ts';
+import { formatearJornadasDeMinutos, formatearMinutos, parsearNumero } from '../formato.ts';
 
 // Ejemplo real de la empresa (docs/REGLAS_NEGOCIO.md)
 const receta = [
@@ -96,4 +96,10 @@ test('carga de trabajo repartida entre trabajadores', () => {
   assert.deepEqual(cargaDeTrabajo(2250, 3), { minutosTotales: 2250, minutosPorTrabajador: 750, trabajadores: 3 });
   assert.deepEqual(cargaDeTrabajo(600, 1), { minutosTotales: 600, minutosPorTrabajador: 600, trabajadores: 1 });
   assert.equal(cargaDeTrabajo(600, 0).trabajadores, 1);
+});
+
+test('jornadas con la jornada media del horario', () => {
+  assert.equal(formatearJornadasDeMinutos(750, 448), '1,7 jornadas');
+  assert.equal(formatearJornadasDeMinutos(448, 448), '1 jornada');
+  assert.equal(formatearJornadasDeMinutos(100, 0), '— jornadas');
 });

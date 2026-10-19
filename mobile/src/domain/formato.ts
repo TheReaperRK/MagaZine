@@ -21,6 +21,13 @@ export function formatearJornadas(minutos: number, horasJornada: number): string
   return `${jornadas.toLocaleString('es-ES')} jornadas de ${horasJornada} h`;
 }
 
+/** "1,7 jornadas" con jornadas de `minutosJornada` minutos (p. ej. la media del horario real). */
+export function formatearJornadasDeMinutos(minutos: number, minutosJornada: number): string {
+  if (minutosJornada <= 0) return '— jornadas';
+  const jornadas = redondear(minutos / minutosJornada, 1);
+  return `${jornadas.toLocaleString('es-ES')} ${jornadas === 1 ? 'jornada' : 'jornadas'}`;
+}
+
 export function formatearPorcentaje(fraccion: number): string {
   return `${Math.round(fraccion * 100)} %`;
 }

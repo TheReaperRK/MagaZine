@@ -38,7 +38,9 @@ Supone que los pasos son secuenciales y que una placa está terminada cuando ha 
 **Jornadas** = `minutos / (horas_jornada × 60)` (configurable en Ajustes, por defecto 8 h).
 
 **Carga de trabajo en Inicio** = minutos pendientes de los pedidos activos repartidos entre los trabajadores de Ajustes
-(`cargaDeTrabajo`: `minutos / trabajadores`), en horas y jornadas. Debajo, en gris, el total de trabajo de una persona.
+(`cargaDeTrabajo`: `minutos / trabajadores`), en horas y jornadas **del horario real**: jornada = media de minutos
+efectivos de los días laborables (`minutosMediosJornada`; por defecto (4 × 460 + 400) / 5 = 448 min = 7 h 28 min).
+Debajo, en gris, el total de trabajo de una persona. El resto de la app sigue usando "horas por jornada" de Ajustes.
 
 ## Paneles
 

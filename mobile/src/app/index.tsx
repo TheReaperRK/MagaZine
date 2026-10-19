@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 
 import { Boton, Dato, Fila, Pantalla, Tarjeta, Texto, Titulo } from '@/components/ui';
-import { obtenerHorasJornada, obtenerOperarios, obtenerUltimaCopia } from '@/db/ajustes';
+import { obtenerHorario, obtenerOperarios, obtenerUltimaCopia } from '@/db/ajustes';
 import { hayDatos } from '@/db/copiaSeguridad';
 import { listarPedidos } from '@/db/pedidos';
 import { cargaDeTrabajo } from '@/domain/calculos';
 import { necesitaCopia } from '@/domain/copiaSeguridad';
-import { formatearJornadas, formatearMinutos } from '@/domain/formato';
+import { formatearJornadasDeMinutos, formatearMinutos } from '@/domain/formato';
+import { minutosMediosJornada } from '@/domain/horario';
 import { useCargar } from '@/hooks/useCargar';
 
 export default function Inicio() {
@@ -18,7 +19,7 @@ export default function Inicio() {
         .filter((p) => p.estado !== 'completado')
         .reduce((t, p) => t + p.resumen.minutosRestantes, 0),
       pendientesEntrega: activos.reduce((t, p) => t + p.resumen.unidadesDisponibles, 0),
-      horasJornada: await obtenerHorasJornada(db),
+      minutosJornada: minutosMediosJornada(await obtenerHorario(db)),
       trabajadores: await obtenerOperarios(db),
       avisoCopia: necesitaCopia(await obtenerUltimaCopia(db), await hayDatos(db), new Date()),
     };
@@ -48,11 +49,14 @@ export default function Inicio() {
         />
         {datos && carga && carga.minutosTotales > 0 && (
           <>
-            <Texto>≈ {formatearJornadas(carga.minutosPorTrabajador, datos.horasJornada)}</Texto>
+            <Texto>
+              ≈ {formatearJornadasDeMinutos(carga.minutosPorTrabajador, datos.minutosJornada)}
+              {datos.minutosJornada > 0 ? ` (jornada media de ${formatearMinutos(datos.minutosJornada)})` : ''}
+            </Texto>
             {carga.trabajadores > 1 && (
               <Texto secundario>
                 Total de trabajo: {formatearMinutos(carga.minutosTotales)} ·{' '}
-                {formatearJornadas(carga.minutosTotales, datos.horasJornada)}
+                {formatearJornadasDeMinutos(carga.minutosTotales, datos.minutosJornada)}
               </Texto>
             )}
           </>

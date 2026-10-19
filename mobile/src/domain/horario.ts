@@ -73,6 +73,12 @@ export function minutosEfectivos(j: Jornada): number {
   return tramosDeJornada(j).reduce((t, [a, b]) => t + (b - a), 0);
 }
 
+/** Minutos efectivos medios de un día laborable del horario (0 si no hay días laborables). */
+export function minutosMediosJornada(h: Horario): number {
+  const laborables = h.filter((j): j is Jornada => j !== null).map(minutosEfectivos).filter((m) => m > 0);
+  return laborables.length > 0 ? laborables.reduce((t, m) => t + m, 0) / laborables.length : 0;
+}
+
 export function validarJornada(j: Jornada): string | null {
   if (j.fin <= j.inicio) return 'La hora de salida debe ser posterior a la de entrada.';
   if (j.descansoMinutos < 0) return 'El descanso no puede ser negativo.';

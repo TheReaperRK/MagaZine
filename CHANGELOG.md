@@ -19,7 +19,7 @@ Versionado semántico: `MAYOR.MENOR.PARCHE`. La versión de la app está en `mob
 
 ### Cambiado
 - Inicio: la carga de trabajo (tiempo restante y jornadas) se muestra repartida entre los trabajadores de Ajustes;
-  debajo, en gris, el total de trabajo.
+  debajo, en gris, el total de trabajo. Las jornadas usan el horario real (jornada media, 7 h 28 min por defecto).
 - `useAhora` pasa a `mobile/src/hooks/useAhora.ts` (compartido por los dos planificadores).
 
 ## [0.4.0] — 2026-10-18

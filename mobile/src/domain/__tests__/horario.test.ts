@@ -11,6 +11,7 @@ import {
   horarioDesdeJson,
   instanteTrasMinutos,
   minutosEfectivos,
+  minutosMediosJornada,
   minutosTrabajablesEntre,
   parsearHora,
   tramosDeJornada,
@@ -89,4 +90,9 @@ test('horas elegibles: horas en punto de la jornada y la salida, solo futuras', 
   assert.deepEqual(horas(f(22, 0), f(19, 9)), ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00']);
   assert.deepEqual(horas(f(19, 0), f(19, 12, 30)), ['13:00', '14:00', '15:00']);
   assert.deepEqual(horas(f(18, 0), f(17, 9)), []); // domingo
+});
+
+test('jornada media del horario real', () => {
+  assert.equal(minutosMediosJornada(H), (4 * 460 + 400) / 5); // 448 min = 7 h 28 min
+  assert.equal(minutosMediosJornada([null, null, null, null, null, null, null]), 0);
 });
